@@ -1,0 +1,16 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\Domain\Setups\SetupsAO.Domain.Setups.csproj" />
+    <ProjectReference Include="..\Domain\Catalogo\SetupsAO.Domain.Catalogo.csproj" />
+    <ProjectReference Include="..\Domain\Identidade\SetupsAO.Domain.Identidade.csproj" />
+    <ProjectReference Include="..\Domain\Notificacoes\SetupsAO.Domain.Notificacoes.csproj" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+</Project>

@@ -1,0 +1,21 @@
+<Solution>
+  <Folder Name="/Api/">
+    <Project Path="Api/SetupsAO.Api.csproj" />
+  </Folder>
+  <Folder Name="/Domain/" />
+  <Folder Name="/Domain/Catalogo/">
+    <Project Path="Domain/Catalogo/SetupsAO.Domain.Catalogo.csproj" />
+  </Folder>
+  <Folder Name="/Domain/Identidade/">
+    <Project Path="Domain/Identidade/SetupsAO.Domain.Identidade.csproj" />
+  </Folder>
+  <Folder Name="/Domain/Notificacoes/">
+    <Project Path="Domain/Notificacoes/SetupsAO.Domain.Notificacoes.csproj" />
+  </Folder>
+  <Folder Name="/Domain/Setups/">
+    <Project Path="Domain/Setups/SetupsAO.Domain.Setups.csproj" />
+  </Folder>
+  <Folder Name="/Infrastructure/">
+    <Project Path="Infrastructure/SetupsAO.Infrastructure.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,14 @@
+## .NET build artifacts
+bin/
+obj/
+*.user
+*.suo
+
+## Rider / VS
+.idea/
+.vs/
+
+## Local environment / secrets
+appsettings.Development.local.json
+.env
+.env.*
