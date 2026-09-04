@@ -1,0 +1,46 @@
+# Ambiente de desenvolvimento local — replica a configuração de produção
+# (Fase 6): um único container para o backend + PostgreSQL, sem serviços
+# que não existem em produção (nada de Redis/Elasticsearch/Kafka).
+#
+# Segredos (POSTGRES_DB/USER/PASSWORD) são lidos do ficheiro .env
+# (ver .env.example; o .env real não é commitado).
+
+name: setupsao
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: setupsao-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: .
+      dockerfile: src/Api/Dockerfile
+    container_name: setupsao-backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      # O host "postgres" é o nome do serviço dentro da rede do compose.
+      ConnectionStrings__Default: "Host=postgres;Port=5432;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}"
+    ports:
+      - "8080:8080"
+
+volumes:
+  postgres_data:

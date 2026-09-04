@@ -12,3 +12,4 @@ obj/
 appsettings.Development.local.json
 .env
 .env.*
+!.env.example

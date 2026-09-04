@@ -1,0 +1,16 @@
+# Artefactos de build e tooling
+**/bin/
+**/obj/
+**/*.user
+**/*.suo
+.vs/
+.idea/
+
+# Segredos locais — nunca entrar na imagem
+.env
+.env.*
+!.env.example
+
+# VCS e docs
+.git/
+*.md
