@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using SetupsAO.Domain.Catalogo;
 using SetupsAO.Domain.Identidade;
@@ -7,19 +9,20 @@ namespace SetupsAO.Infrastructure;
 
 /// <summary>
 /// DbContext partilhado do monólito modular (EF Core + Npgsql).
-/// Centraliza a persistência de todas as entidades de domínio. O DbContext
-/// conhece as entidades de todos os módulos; os módulos de domínio não se
-/// referenciam entre si — as relações são definidas aqui por IDs escalares.
+/// Centraliza a persistência de todas as entidades de domínio e das tabelas
+/// do ASP.NET Core Identity (herdado de <see cref="IdentityDbContext{TUser}"/>).
+/// O DbContext conhece as entidades de todos os módulos; os módulos de domínio
+/// não se referenciam entre si — as relações são definidas aqui por IDs escalares.
 /// </summary>
-public sealed class SetupsAoDbContext : DbContext
+public sealed class SetupsAoDbContext : IdentityDbContext<User, IdentityRole<Guid>, Guid>
 {
     public SetupsAoDbContext(DbContextOptions<SetupsAoDbContext> options)
         : base(options)
     {
     }
 
-    // Modulo Identidade
-    public DbSet<User> Users => Set<User>();
+    // Modulo Identidade (tabela AspNetUsers gerida pelo Identity)
+    // (DbSet<User> herdado de IdentityDbContext)
 
     // Modulo Setups
     public DbSet<Setup> Setups => Set<Setup>();
@@ -39,21 +42,14 @@ public sealed class SetupsAoDbContext : DbContext
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        // Configuração base do Identity (tabelas AspNet*, incluindo passkeys
+        // do WebAuthN do .NET 10). Deve vir primeiro.
+        base.OnModelCreating(modelBuilder);
+
         modelBuilder.HasPostgresExtension("pg_trgm");
 
-        ConfigureIdentidade(modelBuilder);
         ConfigureSetups(modelBuilder);
         ConfigureCatalogo(modelBuilder);
-    }
-
-    private static void ConfigureIdentidade(ModelBuilder b)
-    {
-        var user = b.Entity<User>();
-        user.ToTable("users");
-        user.HasKey(x => x.Id);
-        user.HasIndex(x => x.Email).IsUnique();
-        user.Property(x => x.Email).IsRequired();
-        user.Property(x => x.DisplayName).IsRequired();
     }
 
     private static void ConfigureSetups(ModelBuilder b)

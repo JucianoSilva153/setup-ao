@@ -67,3 +67,11 @@ Foi produzido um diagrama entidade-relacionamento cobrindo o nÃºcleo do domÃ­nio
 ## 6. Estado Final
 
 Fase 4 aprovada, com uma revisÃ£o de modelagem feita durante a prÃ³pria fase (bookmarks/reaÃ§Ãµes por versÃ£o especÃ­fica, nÃ£o por setup genÃ©rico) antes do fecho. AvanÃ§o autorizado para a **Fase 5 â€” Design da API e ComunicaÃ§Ã£o**.
+
+## Revisão — 2026-09-04
+
+**Mudança:** a entidade `User` passou a derivar de `IdentityUser<Guid>` e o `SetupsAoDbContext` passou a herdar de `IdentityDbContext<User, IdentityRole<Guid>, Guid>`. Em consequência, a tabela `users` (tal como modelada na secção 4.1) foi substituída pelas tabelas `AspNet*` geridas pelo ASP.NET Core Identity (`AspNetUsers`, `AspNetRoles`, `AspNetUserRoles`, `AspNetUserClaims`, `AspNetUserLogins`, `AspNetUserTokens`; a schema v3 do Identity adiciona ainda suporte a passkeys/WebAuthN).
+
+**Porquê:** a Fase 3 decidiu usar ASP.NET Core Identity para autenticação email/password + OAuth Google. A integração idiomática do Identity exige que a entidade do utilizador seja o `IdentityUser`; manter a tabela `users` de domínio puro obrigaria a duas noções de utilizador (uma de domínio, outra do Identity) a sincronizar — mais complexo e frágil. A decisão aprovada foi tornar a entidade de domínio E o registo de autenticação na mesma coisa.
+
+**Impacto:** as relações 1:N que apontavam para `users` (`setups.user_id`, `comments.user_id`, `reactions.user_id`, `bookmarks.user_id`, `collections.user_id`) passam a referenciar `AspNetUsers.id` com `ON DELETE CASCADE` (comportamento padrão do Identity). O índice único `users.email` foi absorvido pelo índice único `AspNetUsers.NormalizedEmail` do Identity. A migração inicial foi regenerada de raiz (a anterior nunca foi aplicada a nenhuma base de dados — estava bloqueada pela indisponibilidade de Docker).
