@@ -94,15 +94,13 @@ O `AGENTS.md` pede que a decisão original nunca seja reescrita. Antes de começ
 
 Faz isto **com internet**. Sem estes passos, o `dotnet restore` falha assim que juntares o primeiro pacote novo.
 
-O que já existe neste computador: SDK .NET 10.0.404, Node 26, Docker 29, `web/node_modules` instalado e os pacotes NuGet atuais do projeto. Faltam a ferramenta `dotnet-ef`, os pacotes das fases seguintes e a confirmação da imagem do PostgreSQL.
+> **Já feito no computador do Juciano a 2026-12-14:** pacotes NuGet, `dotnet-ef` e a imagem `postgres:16-alpine`. A solução, com os pacotes das próximas fases, compilou sem nenhuma fonte de pacotes disponível, e a migração inicial foi aplicada a um PostgreSQL de teste. Aí, só falta criar o `.env` (3.3). O resto desta secção serve para outro computador.
 
 ### 3.1 Pacotes NuGet
 
-Os pacotes ficam em cache no computador. A forma simples de os trazer todos é um projeto descartável fora do repositório:
+Os pacotes ficam em cache no computador. A forma simples de os trazer todos são dois projetos descartáveis fora do repositório. São precisos os dois: um projeto web dispensa dependências que os projetos de biblioteca (`Domain`, `Infrastructure`) têm de descarregar.
 
 ```powershell
-$p = "$env:TEMP\setupsao-cache"
-dotnet new web -n Cache -o $p --framework net10.0
 $pacotes = [ordered]@{
   'Microsoft.AspNetCore.Identity.EntityFrameworkCore' = '10.0.16'
   'Microsoft.AspNetCore.Authentication.Google'        = '10.0.16'
@@ -124,11 +122,15 @@ $pacotes = [ordered]@{
   'OpenTelemetry.Instrumentation.AspNetCore'          = '1.21.0'
   'OpenTelemetry.Instrumentation.Http'                = '1.21.0'
 }
-foreach ($n in $pacotes.Keys) { dotnet add $p package $n --version $pacotes[$n] }
-dotnet build $p
+foreach ($tipo in "web", "classlib") {
+  $p = "$env:TEMP\setupsao-cache-$tipo"
+  dotnet new $tipo -n "Cache$tipo" -o $p --framework net10.0
+  foreach ($n in $pacotes.Keys) { dotnet add $p package $n --version $pacotes[$n] }
+  dotnet build $p
+}
 ```
 
-As versões foram consultadas no nuget.org a 2026-12-14. Este conjunto **ainda não foi compilado junto**: se o `build` final der conflito, acerta a versão aqui, enquanto tens internet.
+As versões foram consultadas no nuget.org a 2026-12-14, e este conjunto compila junto.
 
 Duas notas sobre versões:
 
@@ -137,17 +139,11 @@ Duas notas sobre versões:
 
 ### 3.2 Ferramenta de migrações
 
-Na raiz do repositório:
+A versão está fixada em `dotnet-tools.json`, na raiz do repositório:
 
 ```powershell
-dotnet new tool-manifest
+dotnet tool restore
 ```
-
-```powershell
-dotnet tool install dotnet-ef --version 10.0.16
-```
-
-Isto cria `.config/dotnet-tools.json`, que deve ir para o Git.
 
 ### 3.3 PostgreSQL
 
@@ -157,7 +153,7 @@ Abre o Docker Desktop e depois:
 docker compose up -d postgres
 ```
 
-Precisa de um `.env` na raiz, copiado de `.env.example`. A palavra-passe tem de ser a mesma que está em `src/Api/appsettings.Development.json`.
+Precisa de um `.env` na raiz, copiado de `.env.example` (`Copy-Item .env.example .env`). A palavra-passe tem de ser a mesma que está em `src/Api/appsettings.Development.json`.
 
 ### 3.4 Frontend
 

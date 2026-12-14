@@ -378,7 +378,7 @@ Hangfire com `Hangfire.PostgreSql`, no mesmo processo da API, com `WorkerCount =
 
 ```csharp
 using var img = Image.ThumbnailStream(
-    origem, 960, size: Enums.Size.Down, outputProfile: "srgb");   // roda pelo EXIF; confirma o nome do parâmetro no IntelliSense
+    origem, 960, size: Enums.Size.Down, outputProfile: "srgb");   // roda pelo EXIF
 var bytes = img.WebpsaveBuffer(q: 80, keep: Enums.ForeignKeep.None); // sem EXIF, GPS ou ICC
 ```
 
