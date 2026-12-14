@@ -1,0 +1,923 @@
+/* setups.ao — componentes (CSS puro, sem framework). Prefixo .sa-  Depende de tokens.css. */
+.sa-root,
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 20px;
+  -webkit-font-smoothing: antialiased;
+}
+
+.sa-mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.sa-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-4);
+}
+
+.sa-col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+}
+
+.sa-caption {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--ink-muted);
+}
+
+/* Foco: igual em todo o lado */
+.sa-btn:focus-visible,
+.sa-icon-btn:focus-visible,
+.sa-chip:focus-visible,
+.sa-field__control:focus-visible,
+.sa-nav__item:focus-visible,
+.sa-react:focus-visible,
+.sa-story:focus-visible,
+.sa-link:focus-visible {
+  outline: var(--border-ring) solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* ── Botão ─────────────────────────────── */
+.sa-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1-5);
+  height: var(--size-touch);
+  padding: 0 var(--space-4);
+  border: var(--border-hairline) solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--ink);
+  font: 600 13px/18px var(--font-sans);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background var(--duration-fast), border-color var(--duration-fast), color var(--duration-fast);
+}
+
+.sa-btn svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+.sa-btn:hover {
+  border-color: var(--line-strong);
+}
+
+.sa-btn:active {
+  background: var(--surface-sunken);
+}
+
+.sa-btn--primary {
+  background: var(--surface-inverse);
+  border-color: var(--surface-inverse);
+  color: var(--on-inverse);
+}
+
+.sa-btn--primary:hover {
+  background: var(--surface-inverse);
+  border-color: var(--surface-inverse);
+  opacity: .88;
+}
+
+.sa-btn--primary:active {
+  opacity: .78;
+}
+
+.sa-btn--ghost {
+  background: transparent;
+  border-color: transparent;
+}
+
+.sa-btn--ghost:hover {
+  background: var(--surface-chip);
+  border-color: transparent;
+}
+
+.sa-btn--danger {
+  color: var(--danger);
+}
+
+.sa-btn--danger:hover {
+  border-color: var(--danger);
+}
+
+.sa-btn--sm {
+  height: var(--size-compact);
+  padding: 0 var(--space-3);
+  border-radius: 8px;
+  font-size: 12px;
+}
+
+.sa-btn--block {
+  width: 100%;
+}
+
+.sa-btn[disabled],
+.sa-btn[aria-disabled="true"] {
+  background: var(--surface-chip);
+  border-color: var(--surface-chip);
+  color: var(--ink-subtle);
+  cursor: not-allowed;
+  opacity: 1;
+}
+
+.sa-btn[aria-busy="true"] {
+  cursor: progress;
+}
+
+.sa-spinner {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  animation: sa-spin .8s linear infinite;
+}
+
+@keyframes sa-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Seguir: alternância */
+.sa-btn[aria-pressed="true"].sa-btn--follow {
+  background: var(--surface);
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+/* ── Botão-ícone ───────────────────────── */
+.sa-icon-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-touch);
+  height: var(--size-touch);
+  border: var(--border-hairline) solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+  padding: 0;
+}
+
+.sa-icon-btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+.sa-icon-btn:hover {
+  border-color: var(--line-strong);
+}
+
+.sa-icon-btn--inverse {
+  background: var(--surface-inverse);
+  border-color: var(--surface-inverse);
+  color: var(--on-inverse);
+}
+
+.sa-icon-btn--ghost {
+  border-color: transparent;
+  background: transparent;
+}
+
+.sa-count {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  box-sizing: border-box;
+  border-radius: 8px;
+  background: var(--surface-inverse);
+  color: var(--on-inverse);
+  font: 500 10px/16px var(--font-mono);
+  text-align: center;
+}
+
+.sa-count--new {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+/* ── Campo ─────────────────────────────── */
+.sa-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1-5);
+  min-width: 0;
+}
+
+.sa-field__label {
+  font: 600 13px/18px var(--font-sans);
+}
+
+.sa-field__hint {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--ink-muted);
+}
+
+.sa-field__control {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: var(--size-touch);
+  padding: 0 var(--space-3);
+  box-sizing: border-box;
+  border: var(--border-hairline) solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--ink-muted);
+}
+
+.sa-field__control:focus-within {
+  outline: var(--border-ring) solid var(--focus);
+  outline-offset: 2px;
+}
+
+.sa-field__control svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+.sa-field__control input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--ink);
+  font: 14px/20px var(--font-sans);
+  padding: 0;
+}
+
+.sa-field__control input::placeholder {
+  color: var(--ink-subtle);
+}
+
+.sa-field__suffix {
+  font: 500 13px var(--font-mono);
+  color: var(--ink-muted);
+}
+
+.sa-field--error .sa-field__control {
+  border-color: var(--danger);
+}
+
+.sa-field--error .sa-field__hint {
+  color: var(--danger);
+}
+
+.sa-field--disabled .sa-field__control {
+  background: var(--surface-chip);
+  border-color: var(--line);
+}
+
+.sa-field--disabled input {
+  color: var(--ink-subtle);
+}
+
+/* ── Chip de filtro ────────────────────── */
+.sa-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  height: var(--size-compact);
+  padding: 0 var(--space-3);
+  border: var(--border-hairline) solid var(--line);
+  border-radius: var(--radius-full);
+  background: var(--surface);
+  color: var(--ink);
+  font: 12px/16px var(--font-sans);
+  cursor: pointer;
+}
+
+.sa-chip svg {
+  width: 12px;
+  height: 12px;
+  color: var(--ink-muted);
+}
+
+.sa-chip[aria-pressed="true"] {
+  background: var(--surface-inverse);
+  border-color: var(--surface-inverse);
+  color: var(--on-inverse);
+}
+
+.sa-chip[aria-pressed="true"] svg {
+  color: var(--on-inverse);
+}
+
+.sa-chip--removable {
+  padding-right: var(--space-2);
+}
+
+/* ── Tag de peça e proveniência ────────── */
+.sa-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-chip);
+  color: var(--ink);
+  font: 12px/16px var(--font-sans);
+}
+
+.sa-tag svg {
+  width: 12px;
+  height: 12px;
+  color: var(--ink-muted);
+}
+
+.sa-tag--outline {
+  background: transparent;
+  border: var(--border-hairline) solid var(--line);
+  padding: 3px 7px;
+}
+
+/* ── Preço ─────────────────────────────── */
+.sa-price {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: var(--on-accent);
+  font: 500 15px/20px var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.sa-price--lg {
+  font-size: 24px;
+  line-height: 30px;
+  letter-spacing: -.4px;
+  padding: 2px 8px;
+}
+
+.sa-price--plain {
+  background: transparent;
+  padding: 0;
+  color: var(--ink);
+}
+
+.sa-price-orig {
+  font: 12px/16px var(--font-mono);
+  color: var(--ink-muted);
+}
+
+/* ── Versão e anel ─────────────────────── */
+.sa-version {
+  display: inline-block;
+  padding: 1px 4px;
+  border-radius: var(--radius-xs);
+  background: var(--surface-chip);
+  color: var(--ink);
+  font: 500 10px/12px var(--font-mono);
+}
+
+.sa-version--new {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.sa-story {
+  flex: none;
+  width: 58px;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  font: 11px/14px var(--font-sans);
+}
+
+.sa-story__ring {
+  position: relative;
+  width: var(--size-avatar-lg);
+  height: var(--size-avatar-lg);
+  box-sizing: border-box;
+  padding: 2px;
+  border-radius: var(--radius-full);
+  border: var(--border-ring) solid var(--line);
+}
+
+.sa-story--new .sa-story__ring {
+  border-color: var(--ink);
+}
+
+.sa-story__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: var(--avatar-1);
+}
+
+.sa-story .sa-version {
+  position: absolute;
+  right: -6px;
+  bottom: -4px;
+  border: 1px solid var(--bg);
+}
+
+.sa-story__name {
+  max-width: 58px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ── Avatar ────────────────────────────── */
+.sa-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: var(--size-avatar-md);
+  height: var(--size-avatar-md);
+  border-radius: var(--radius-full);
+  background: var(--avatar-1);
+  color: var(--ink);
+  font: 600 12px var(--font-sans);
+  overflow: hidden;
+}
+
+.sa-avatar--sm {
+  width: var(--size-avatar-sm);
+  height: var(--size-avatar-sm);
+  font-size: 9px;
+}
+
+.sa-avatar--lg {
+  width: 44px;
+  height: 44px;
+  font-size: 14px;
+}
+
+.sa-stack {
+  display: inline-flex;
+}
+
+.sa-stack .sa-avatar {
+  border: 2px solid var(--surface);
+}
+
+.sa-stack .sa-avatar+.sa-avatar {
+  margin-left: -8px;
+}
+
+.sa-social {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--ink-muted);
+}
+
+.sa-social b {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+/* ── Barra de custos ───────────────────── */
+.sa-costbar {
+  display: flex;
+  height: 6px;
+  gap: 2px;
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.sa-costbar>span:nth-child(1) {
+  background: var(--data-1);
+}
+
+.sa-costbar>span:nth-child(2) {
+  background: var(--data-2);
+}
+
+.sa-costbar>span:nth-child(3) {
+  background: var(--data-3);
+}
+
+.sa-costbar>span:nth-child(4) {
+  background: var(--data-4);
+}
+
+.sa-costlegend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: 6px;
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--ink-muted);
+}
+
+.sa-costlegend i {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  margin-right: 4px;
+  vertical-align: -1px;
+}
+
+/* ── Cartão ────────────────────────────── */
+.sa-card {
+  border: var(--border-hairline) solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.sa-card__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px var(--space-3);
+}
+
+.sa-card__who {
+  flex: 1;
+  min-width: 0;
+}
+
+.sa-card__user {
+  font: 600 13px/18px var(--font-sans);
+}
+
+.sa-card__where {
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--ink-muted);
+}
+
+.sa-card__media {
+  position: relative;
+  height: 190px;
+  background: var(--surface-chip);
+}
+
+.sa-card__pins {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  padding: 3px 7px;
+  border-radius: 6px;
+  background: #FFFFFF;
+  color: #121212;
+  font: 11px/14px var(--font-mono);
+}
+
+.sa-card__body {
+  padding: var(--space-3);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sa-card__title {
+  font: 600 16px/22px var(--font-sans);
+  margin: 0;
+}
+
+.sa-card__line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.sa-card__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1-5);
+}
+
+.sa-quote {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+  padding: 8px 10px;
+  border-radius: var(--radius-md);
+  background: var(--surface-sunken);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.sa-quote small {
+  display: block;
+  font-size: 11px;
+  color: var(--ink-muted);
+  margin-top: 2px;
+}
+
+/* ── Barra de reacções ─────────────────── */
+.sa-reactions {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-top: var(--border-hairline) solid var(--line-soft);
+}
+
+.sa-react {
+  height: var(--size-touch);
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  cursor: pointer;
+  font: 12px var(--font-mono);
+}
+
+.sa-react svg {
+  width: 16px;
+  height: 16px;
+}
+
+.sa-react:hover {
+  background: var(--surface-sunken);
+}
+
+.sa-react[aria-pressed="true"] svg {
+  fill: currentColor;
+}
+
+/* ── Resposta útil ─────────────────────── */
+.sa-answer {
+  display: flex;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: var(--border-hairline) solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.sa-answer--helpful {
+  border-color: var(--success);
+}
+
+.sa-answer__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font: 600 11px/14px var(--font-sans);
+  color: var(--success);
+}
+
+.sa-answer__badge svg {
+  width: 12px;
+  height: 12px;
+}
+
+/* ── Navegação inferior ────────────────── */
+.sa-nav {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: center;
+  height: 62px;
+  border-top: var(--border-hairline) solid var(--line);
+  background: var(--bg);
+}
+
+.sa-nav__item {
+  height: 52px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font: 400 10px/12px var(--font-sans);
+  color: var(--ink-muted);
+  text-decoration: none;
+}
+
+.sa-nav__item svg {
+  width: 20px;
+  height: 20px;
+}
+
+.sa-nav__item[aria-current="page"] {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.sa-nav__publish {
+  display: flex;
+  justify-content: center;
+}
+
+.sa-nav__publish span {
+  width: 46px;
+  height: 38px;
+  border-radius: var(--radius-md);
+  background: var(--surface-inverse);
+  color: var(--on-inverse);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ── Avisos e toasts ───────────────────── */
+.sa-alert {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+  padding: 10px var(--space-3);
+  border-radius: var(--radius-md);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.sa-alert svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  margin-top: 1px;
+}
+
+.sa-alert b {
+  font-weight: 600;
+}
+
+.sa-alert--info {
+  background: var(--info-soft);
+  color: var(--info);
+}
+
+.sa-alert--success {
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.sa-alert--warning {
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+
+.sa-alert--danger {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.sa-toast {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 10px 10px 10px 14px;
+  border-radius: var(--radius-md);
+  background: var(--surface-inverse);
+  color: var(--on-inverse);
+  box-shadow: var(--shadow-overlay);
+  font-size: 13px;
+}
+
+.sa-toast .sa-link {
+  color: var(--on-inverse);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+}
+
+/* ── Esqueleto e vazio ─────────────────── */
+.sa-skel {
+  background: var(--surface-chip);
+  border-radius: var(--radius-sm);
+  position: relative;
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sa-skel {
+    animation: sa-pulse 1.4s ease-in-out infinite;
+  }
+}
+
+@keyframes sa-pulse {
+  50% {
+    opacity: .55;
+  }
+}
+
+.sa-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--space-2);
+  padding: var(--space-12) var(--space-6);
+  border: var(--border-hairline) dashed var(--line-strong);
+  border-radius: var(--radius-lg);
+}
+
+.sa-empty h3 {
+  margin: 0;
+  font: 600 16px/22px var(--font-sans);
+}
+
+.sa-empty p {
+  margin: 0;
+  color: var(--ink-muted);
+  max-width: 280px;
+}
+
+/* ── Logotipo em HTML (cabeçalho) ──────── */
+.sa-logo {
+  display: inline-flex;
+  align-items: center;
+  font: 700 21px/1 var(--font-sans);
+  letter-spacing: -.035em;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.sa-logo__ao {
+  font: 600 17px/1 var(--font-mono);
+  letter-spacing: -.03em;
+  padding: 3px 5px 3px 3px;
+  margin-left: 2px;
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+/* ── Recibo (tabela de peças) ──────────── */
+.sa-receipt {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.sa-receipt th {
+  text-align: left;
+  font: 400 11px/14px var(--font-mono);
+  color: var(--ink-muted);
+  padding: 0 0 6px;
+  border-bottom: var(--border-hairline) solid var(--line);
+}
+
+.sa-receipt td {
+  padding: 10px 0;
+  border-bottom: var(--border-hairline) solid var(--line-soft);
+  vertical-align: top;
+}
+
+.sa-receipt td.num,
+.sa-receipt th.num {
+  text-align: right;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.sa-receipt tr.is-new td {
+  background: var(--accent-soft);
+}
+
+.sa-receipt tfoot td {
+  border-bottom: 0;
+  padding-top: 12px;
+  font-weight: 600;
+}
+
+.sa-receipt small {
+  display: block;
+  color: var(--ink-muted);
+  font-size: 11px;
+}
+
+.sa-logo__dot {
+  margin-right: -.2em;
+}

@@ -14,3 +14,6 @@
 # VCS e docs
 .git/
 *.md
+
+# Frontend: tem a sua própria build (Cloudflare Pages), não entra na imagem do backend
+web/

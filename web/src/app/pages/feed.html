@@ -1,0 +1,156 @@
+<h1 class="so-leitor">Setups de Angola</h1>
+
+<ng-template #filtros>
+  <section>
+    <h2 class="grupo">Nicho</h2>
+    <button type="button" class="opcao" [attr.aria-pressed]="!nicho()" (click)="filtrar({ nicho: null })">Todos <span class="mono">{{ contaNicho(null) }}</span></button>
+    @for (n of nichos; track n) {
+      <button type="button" class="opcao" [attr.aria-pressed]="nicho() === n" (click)="filtrar({ nicho: nicho() === n ? null : n })">{{ n }} <span class="mono">{{ contaNicho(n) }}</span></button>
+    }
+  </section>
+  <section>
+    <h2 class="grupo">Orçamento (Kz)</h2>
+    <div class="duplo" [style.--a]="(minN() / MAX) * 100 + '%'" [style.--b]="(maxN() / MAX) * 100 + '%'">
+      <input type="range" aria-label="Orçamento mínimo" min="0" [max]="MAX" [step]="PASSO" [value]="minN()" (input)="arrastar('min', $any($event.target).value); $any($event.target).value = minN()" (change)="aplicarOrcamento()" />
+      <input type="range" aria-label="Orçamento máximo" min="0" [max]="MAX" [step]="PASSO" [value]="maxN()" (input)="arrastar('max', $any($event.target).value); $any($event.target).value = maxN()" (change)="aplicarOrcamento()" />
+    </div>
+    <div class="linha mono pequeno"><span>{{ minN() ? curto(minN()) : '0' }}</span><span class="fim">{{ maxN() >= MAX ? 'sem limite' : curto(maxN()) }}</span></div>
+  </section>
+  <section>
+    <h2 class="grupo">Origem das peças</h2>
+    @for (g of grupos; track g) {
+      <label class="marca"><input type="checkbox" [checked]="origens().includes(g)" (change)="alternar('origem', g)" />{{ g }}</label>
+    }
+  </section>
+  <section>
+    <h2 class="grupo">Tem de ter</h2>
+    <div class="linha linha--quebra">
+      @for (c of categorias; track c) {
+        <button type="button" class="sa-chip" [attr.aria-pressed]="pecas().includes(c)" (click)="alternar('peca', c)">{{ c }}</button>
+      }
+    </div>
+  </section>
+  <section>
+    <label class="grupo" for="cidade">Cidade</label>
+    <select id="cidade" class="campo" (change)="filtrar({ cidade: $any($event.target).value || null })">
+      <option value="" [selected]="!cidade()">Todas</option>
+      @for (c of cidades(); track c) { <option [value]="c" [selected]="cidade() === c">{{ c }}</option> }
+    </select>
+  </section>
+</ng-template>
+
+<div class="pagina tres">
+  <aside class="esquerda so-desktop" aria-label="Navegação e filtros">
+    <nav class="menu">
+      <a routerLink="/" aria-current="page"><sa-icon name="inicio" />Início</a>
+      <a routerLink="/perguntas"><sa-icon name="comentar" />Perguntas <span class="mono">{{ store.perguntasAbertas().length }}</span></a>
+      <a routerLink="/colecoes"><sa-icon name="colecoes" />Coleções</a>
+      @if (store.me(); as me) {
+        <a [routerLink]="store.atual(me.id) ? ['/', me.handle] : ['/publicar']"><sa-icon name="perfil" />O meu setup
+          @if (store.atual(me.id); as v) { <span class="mono">v{{ v.n }}</span> }</a>
+        @if (me.role === 'admin') { <a routerLink="/admin"><sa-icon name="escudo" />Administração</a> }
+      }
+    </nav>
+    <ng-container [ngTemplateOutlet]="filtros" />
+  </aside>
+
+  <div class="centro">
+    <form class="linha so-mobile" role="search" (submit)="pesquisar($event)">
+      <label class="sa-field__control cresce"><sa-icon name="pesquisar" [size]="16" />
+        <input type="search" enterkeyhint="search" aria-label="Pesquisar" placeholder="Peça, marca, loja ou @pessoa" [value]="termo()" (input)="termo.set($any($event.target).value)" /></label>
+      <button type="button" class="sa-btn" [class.sa-btn--primary]="ativos().length" [attr.aria-label]="'Filtros, ' + ativos().length + ' ativos'" (click)="folha.set(true)">
+        <sa-icon name="filtros" [size]="16" />@if (ativos().length) { <span class="mono">{{ ativos().length }}</span> }</button>
+    </form>
+
+    <div class="linha linha--quebra barra">
+      @for (a of ativos(); track a.texto) {
+        <button type="button" class="sa-chip sa-chip--removable" [attr.aria-label]="'Remover filtro ' + a.texto" (click)="filtrar(a.limpar)"><span [class.mono]="a.mono">{{ a.texto }}</span><sa-icon name="fechar" [size]="12" /></button>
+      }
+      @if (ativos().length > 1) { <button type="button" class="elo" (click)="limpar()">Limpar tudo</button> }
+      <span class="pequeno mudo" role="status">{{ ativos().length ? '' : 'A mostrar todos: ' }}<span class="mono conta">{{ contagem() }}</span></span>
+      <label class="fim ordem"><span class="so-leitor">Ordenar por</span>
+        <select (change)="filtrar({ ordem: $any($event.target).value === 'recentes' ? null : $any($event.target).value })">
+          @for (o of ordens; track o[0]) { <option [value]="o[0]" [selected]="ordemAtual() === o[0]">{{ o[1] }}</option> }
+        </select></label>
+    </div>
+
+    @if (!ativos().length) {
+      <div class="so-mobile">
+        @if (store.me()) {
+          <section class="faixa" aria-labelledby="h-novas">
+            <div class="faixa__cabeca"><h2 id="h-novas">Novas versões</h2><span class="sa-caption">{{ porVer() }} por ver</span></div>
+            @if (store.novidades().length) {
+              <div class="rolo">
+                @for (n of store.novidades(); track n.user.id) {
+                  <a class="sa-story" [class.sa-story--new]="n.nova" [routerLink]="['/', n.user.handle]" [attr.aria-label]="'Ver v' + n.version.n + ' de ' + n.user.handle + (n.nova ? ', nova' : '')">
+                    <span class="sa-story__ring"><sa-avatar [user]="n.user" [size]="46" /><span class="sa-version" [class.sa-version--new]="n.nova">v{{ n.version.n }}</span></span>
+                    <span class="sa-story__name">{{ n.user.handle }}</span></a>
+                }
+              </div>
+            } @else { <p class="mudo pequeno lado">Ainda não segues ninguém. Segue 3 setups de que gostes e as versões novas aparecem aqui.</p> }
+          </section>
+        }
+        <section class="faixa" aria-labelledby="h-perg">
+          <div class="faixa__cabeca"><h2 id="h-perg">Perguntas abertas</h2><a class="elo" routerLink="/perguntas">Ver todas</a></div>
+          <div class="rolo">
+            @for (p of store.perguntasAbertas().slice(0, 5); track p.comment.id) {
+              <a class="pergunta" [routerLink]="['/', store.user(p.version.userId).handle, 'v' + p.version.n]" [fragment]="'c-' + p.comment.id">
+                <span class="sa-caption">{{ p.tema.toLowerCase() }} · {{ p.respostas.length }} {{ p.respostas.length === 1 ? 'resposta' : 'respostas' }}</span>
+                <span class="pergunta__texto">{{ p.comment.body }}</span></a>
+            }
+          </div>
+        </section>
+      </div>
+    }
+
+    <div class="cartoes">
+      @for (v of visiveis(); track v.id) { <sa-setup-card [v]="v" /> }
+      @if (aCarregar()) {
+        @for (x of [1, 2]; track x) {
+          <div class="sa-card" aria-hidden="true"><div class="sa-card__head"><span class="sa-skel bola"></span><span class="sa-skel traco"></span></div><div class="sa-skel media"></div><div class="sa-card__body"><span class="sa-skel traco"></span><span class="sa-skel traco curto"></span></div></div>
+        }
+      }
+    </div>
+    @if (!resultados().length) {
+      <div class="sa-empty"><h3>Nenhum setup com estes filtros</h3><p>Tira um filtro ou alarga o orçamento.</p><button type="button" class="sa-btn" (click)="limpar()">Limpar filtros</button></div>
+    } @else if (visiveis().length < resultados().length) {
+      <button type="button" class="sa-btn sa-btn--block" [attr.aria-busy]="aCarregar()" [disabled]="aCarregar()" (click)="carregarMais()">
+        @if (aCarregar()) { <span class="sa-spinner"></span> A carregar } @else { Mostrar mais setups }</button>
+    } @else { <p class="fundo mudo pequeno">Chegaste ao fim.</p> }
+  </div>
+
+  <aside class="direita so-desktop" aria-label="Comunidade">
+    @if (store.me()) {
+      <section class="painel">
+        <div class="linha"><h2 class="caixa">Novas versões</h2><span class="sa-caption fim">{{ porVer() }} por ver</span></div>
+        @for (n of store.novidades().slice(0, 4); track n.user.id) {
+          <a class="pessoa" [routerLink]="['/', n.user.handle]"><sa-avatar [user]="n.user" [ring]="n.nova" [size]="34" />
+            <span class="cresce"><b>&#64;{{ n.user.handle }}</b><small>{{ n.version.change }}</small></span>
+            <span class="sa-version" [class.sa-version--new]="n.nova">v{{ n.version.n }}</span></a>
+        } @empty { <p class="mudo pequeno">Segue 3 setups de que gostes e as versões novas aparecem aqui.</p> }
+      </section>
+    }
+    <section class="painel">
+      <div class="linha"><h2 class="caixa">Perguntas abertas</h2><a class="elo fim" routerLink="/perguntas">Ver todas</a></div>
+      @for (p of store.perguntasAbertas().slice(0, 3); track p.comment.id) {
+        <a class="aberta" [routerLink]="['/', store.user(p.version.userId).handle, 'v' + p.version.n]" [fragment]="'c-' + p.comment.id">
+          <span class="sa-caption">{{ p.tema.toLowerCase() }} · {{ p.respostas.length }} {{ p.respostas.length === 1 ? 'resposta' : 'respostas' }}</span><span>{{ p.comment.body }}</span></a>
+      }
+    </section>
+    @if (store.sugestoes().length) {
+      <section class="painel"><h2 class="caixa">Quem seguir</h2>
+        @for (u of store.sugestoes(); track u.id) {
+          <div class="pessoa"><sa-avatar [user]="u" /><a class="cresce" [routerLink]="['/perfil', u.handle]"><b>&#64;{{ u.handle }}</b><small>{{ u.bio }}</small></a><sa-follow [user]="u" /></div>
+        }
+      </section>
+    }
+  </aside>
+</div>
+
+@if (folha()) {
+  <sa-sheet titulo="Filtros" (fechou)="folha.set(false)">
+    <ng-container [ngTemplateOutlet]="filtros" />
+    <div class="linha rodape"><button type="button" class="sa-btn" (click)="limpar()">Limpar</button>
+      <button type="button" class="sa-btn sa-btn--primary cresce" (click)="folha.set(false)">Ver {{ contagem() }}</button></div>
+  </sa-sheet>
+}

@@ -1,0 +1,188 @@
+@if (user(); as u) { @if (v(); as v) {
+
+<header class="topo so-mobile">
+  <button type="button" class="sa-icon-btn" aria-label="Voltar" (click)="voltar()"><sa-icon name="voltar" /></button>
+  <span class="endereco mono">setups.ao/{{ u.handle }}</span>
+  <button type="button" class="sa-icon-btn" aria-label="Partilhar" (click)="partilhar()"><sa-icon name="partilhar" /></button>
+  <button type="button" class="sa-icon-btn" aria-label="Mais opções" (click)="opcoes.set(true)"><sa-icon name="mais" /></button>
+</header>
+
+<ng-template #autor>
+  <div class="autor">
+    <a [routerLink]="['/perfil', u.handle]" [attr.aria-label]="'Perfil de @' + u.handle"><sa-avatar [user]="u" [size]="44" /></a>
+    <a class="cresce" [routerLink]="['/perfil', u.handle]"><b>{{ u.name }}</b><span class="mudo pequeno">&#64;{{ u.handle }}{{ u.bio ? ' · ' + u.bio : '' }}</span></a>
+    @if (meu()) { <a class="sa-btn sa-btn--primary sa-btn--sm" routerLink="/publicar">Nova versão</a> } @else { <sa-follow [user]="u" /> }
+  </div>
+  <dl class="numeros">
+    <div><dd class="mono">{{ milhares(store.seguidores(u.id)) }}</dd><dt>{{ store.seguidores(u.id) === 1 ? 'seguidor' : 'seguidores' }}</dt></div>
+    <div><dd class="mono">{{ store.guardados(v) }}</dd><dt>guardaram a v{{ v.n }}</dt></div>
+    <div><dd class="mono">{{ store.respostasUteis(u.id) }}</dd><dt>respostas úteis</dt></div>
+  </dl>
+  @if (social(); as s) { @if (s.users.length) {
+    <div class="sa-social"><span class="sa-stack">@for (x of s.users.slice(0, 3); track x.id) { <sa-avatar class="mini" [user]="x" [size]="20" /> }</span>
+      @if (s.seguidos.length) { <span><b>&#64;{{ s.seguidos[0].handle }}</b>@if (s.seguidos[1]; as b) { e <b>&#64;{{ b.handle }}</b>}, que segues, {{ s.seguidos.length > 1 ? 'reagiram' : 'reagiu' }}</span> }
+      @else { <span><b>&#64;{{ s.users[0].handle }}</b>{{ s.total > 1 ? ' e mais ' + (s.total - 1) + ' reagiram' : ' reagiu' }}</span> }
+    </div>
+  } }
+</ng-template>
+
+<ng-template #custos>
+  <div class="versoes" role="group" aria-label="Versão">
+    <span class="mudo">Versão</span>
+    @for (x of versoes(); track x.id) {
+      <a class="versao" [routerLink]="ligacao(x.n)" [attr.aria-current]="x.id === v.id ? 'page' : null">v{{ x.n }}</a>
+    }
+  </div>
+  <div class="custo">
+    <div><p class="mudo pequeno">Custo total · v{{ v.n }}</p><p><span class="sa-price sa-price--lg">{{ kz(total()) }}</span></p></div>
+    @if (difTotal() !== null) { <p class="mono dif"><span class="mudo">vs v{{ anterior()!.n }}</span><br />{{ delta(difTotal()!) }}</p> }
+  </div>
+  <h3>Por categoria</h3>
+  <sa-cost-bar [version]="v" [legenda]="false" />
+  <ul class="fatias">@for (f of fatias(); track f.nome; let i = $index) { <li><i [style.background]="'var(--data-' + (i + 1) + ')'"></i>{{ f.nome }}<span class="mono">{{ curto(f.valor) }}</span></li> }</ul>
+  <h3>Por origem</h3>
+  <ul>@for (o of origens(); track o.nome) { <li class="origem"><span>{{ o.nome }}</span><span class="trilho" aria-hidden="true"><span [style.width.%]="o.pct"></span></span><span class="mono">{{ o.n }}</span></li> }</ul>
+</ng-template>
+
+<ng-template #acoes>
+  <button type="button" class="sa-btn cresce" [attr.aria-pressed]="store.reagiu(v.id, 'gosto')" [class.ligado]="store.reagiu(v.id, 'gosto')" (click)="store.reagir(v, 'gosto')"><sa-icon name="gosto" [size]="16" />Gosto <span class="mono">{{ store.contagem(v, 'gosto') }}</span></button>
+  <button type="button" class="sa-btn sa-btn--primary cresce" [attr.aria-pressed]="store.reagiu(v.id, 'inspirador')" [class.ligado]="store.reagiu(v.id, 'inspirador')" (click)="store.reagir(v, 'inspirador')"><sa-icon name="inspirador" [size]="16" />Inspirador <span class="mono">{{ store.contagem(v, 'inspirador') }}</span></button>
+  <button type="button" class="sa-icon-btn" aria-label="Guardar numa coleção" [class.ligado]="store.guardei(v.id)" (click)="store.exigeSessao('Entra para guardar setups.') && ui.guardarVersao.set(v.id)"><sa-icon name="guardar" /></button>
+</ng-template>
+
+<div class="pagina pag">
+  <div class="so-desktop caminho">
+    <nav aria-label="Caminho" class="mono"><a routerLink="/">início</a> / <a routerLink="/" [queryParams]="{ nicho: v.nicho }">{{ v.nicho.toLowerCase() }}</a> / <span>{{ u.handle }}</span></nav>
+    <button type="button" class="sa-btn sa-btn--sm fim" (click)="partilhar()"><sa-icon name="partilhar" [size]="16" />Partilhar</button>
+    <button type="button" class="sa-btn sa-btn--sm" aria-label="Mais opções" (click)="opcoes.set(true)"><sa-icon name="mais" [size]="16" /></button>
+  </div>
+
+  <div class="colunas">
+    <div class="principal">
+      @if (v.id !== recente()!.id) {
+        <div class="sa-alert sa-alert--info"><sa-icon name="versao" [size]="16" /><span>Estás a ver a v{{ v.n }}, de {{ mesAno(v.createdAt) }}. <a class="sublinhado" [routerLink]="['/', u.handle]">Ver a mais recente (v{{ recente()!.n }})</a></span></div>
+      }
+      <div class="cabecalho">
+        <p class="sa-caption">{{ v.nicho.toLowerCase() }}@if (v.location) { · {{ v.location.toLowerCase() }} } · {{ haQuanto(v.createdAt) }}</p>
+        <h1>{{ v.title }}</h1>
+        <p class="descricao">{{ v.description }}</p>
+        @if (v.tags.length) { <div class="linha linha--quebra">@for (t of v.tags; track t) { <a class="sa-tag sa-tag--outline" routerLink="/" [queryParams]="{ q: t }">{{ t }}</a> }</div> }
+      </div>
+
+      <section class="galeria" aria-label="Fotos">
+        <div class="palco">
+          <sa-photo class="foto" [photo]="foto()" [tom]="v.userId" [alt]="'Foto ' + (fotoIdx() + 1) + ' de ' + v.photos.length + ': ' + v.title" />
+          @for (m of marcadas(); track m.item.id) {
+            <button type="button" class="pino" [class.pino--ativo]="aberta() === m.item.id" [class.pino--esq]="m.item.pin!.x > 60" [style.left.%]="m.item.pin!.x" [style.top.%]="m.item.pin!.y"
+              [attr.aria-label]="'Ver ' + store.nome(m.item) + ', ' + kz(totalItem(m.item))" (click)="ver(m.item)"><span class="mono">{{ +m.n }}</span>{{ m.item.short }}<span class="mono so-desktop"> · {{ curto(totalItem(m.item)) }}</span></button>
+          }
+        </div>
+        @if (v.photos.length > 1) {
+          <div class="miniaturas">
+            @for (f of v.photos; track f.id; let i = $index) {
+              <button type="button" [attr.aria-label]="'Foto ' + (i + 1)" [attr.aria-pressed]="fotoIdx() === i" (click)="fotoIdx.set(i)"><sa-photo class="foto" [photo]="f" [tom]="v.userId" alt="" /></button>
+            }
+          </div>
+        }
+      </section>
+
+      <div class="so-mobile pilha"><ng-container [ngTemplateOutlet]="autor" /></div>
+
+      <nav class="separadores" aria-label="Secções do setup">
+        <button type="button" class="so-mobile" (click)="ir('custos')">Custos</button>
+        <button type="button" (click)="ir('pecas')">Peças <span class="mono">{{ v.items.length }}</span></button>
+        <button type="button" (click)="ir('historico')">Histórico <span class="mono">{{ versoes().length }}</span></button>
+        <button type="button" (click)="ir('conversa')">Conversa <span class="mono">{{ store.nComentarios(v.id) }}</span></button>
+      </nav>
+
+      <section id="custos" class="painel custos so-mobile" aria-label="Custos"><ng-container [ngTemplateOutlet]="custos" /></section>
+
+      <section id="pecas" class="recibo" aria-labelledby="h-recibo">
+        <div class="recibo__cabeca"><h2 id="h-recibo" class="subtitulo">Recibo do setup</h2><span class="sa-caption">{{ linhas().length }} de {{ v.items.length }} peças</span></div>
+        @if (categorias().length > 1) {
+          <div class="rolo">
+            <button type="button" class="sa-chip" [attr.aria-pressed]="!categoria()" (click)="categoria.set(null)">Tudo</button>
+            @for (c of categorias(); track c) { <button type="button" class="sa-chip" [attr.aria-pressed]="categoria() === c" (click)="categoria.set(c)">{{ c }}</button> }
+          </div>
+        }
+        <ul class="so-mobile">
+          @for (l of linhas(); track l.item.id) {
+            <li class="peca" [class.peca--aberta]="aberta() === l.item.id">
+              <button type="button" class="peca__linha" [attr.aria-expanded]="aberta() === l.item.id" (click)="ver(l.item)">
+                <span class="mono mudo">{{ l.n }}</span>
+                <span class="cresce"><span class="peca__nome">{{ store.nome(l.item) }} @if (novas().has(l.item.id)) { <span class="sa-version sa-version--new">nova</span> }</span><span class="mudo pequeno">{{ l.item.acquisition.origin }}</span></span>
+                <span class="mono peca__preco">{{ kz(totalItem(l.item)) }}</span>
+              </button>
+              @if (aberta() === l.item.id) {
+                <dl class="detalhe">
+                  <div><dt>Loja / fornecedor</dt><dd>{{ store.loja(l.item) }}</dd></div>
+                  <div><dt>Quando</dt><dd>{{ mesAno(l.item.acquisition.date) }}</dd></div>
+                  <div><dt>Estado</dt><dd>{{ l.item.acquisition.condition }}</dd></div>
+                  <div><dt>Preço original</dt><dd class="mono">{{ original(l.item.acquisition.amount) }} {{ l.item.acquisition.currency }}</dd></div>
+                  <div><dt>Câmbio guardado</dt><dd class="mono">{{ l.item.acquisition.currency === 'AOA' ? '—' : original(l.item.acquisition.rate) + ' Kz/' + l.item.acquisition.currency }}</dd></div>
+                  <div><dt>Custos de importação</dt><dd class="mono">{{ l.item.acquisition.freight + l.item.acquisition.taxes ? '+' + kz(l.item.acquisition.freight + l.item.acquisition.taxes) : '—' }}</dd></div>
+                </dl>
+              }
+            </li>
+          }
+        </ul>
+        <div class="tabela so-desktop">
+          <table class="sa-receipt">
+            <thead><tr><th>#</th><th>Peça</th><th>Origem e loja</th><th>Quando</th><th class="num">Original</th><th class="num">Import.</th><th class="num">Total</th></tr></thead>
+            <tbody>
+              @for (l of linhas(); track l.item.id) {
+                <tr [class.sel]="aberta() === l.item.id">
+                  <td class="mono mudo">{{ l.n }}</td>
+                  <td>@if (l.item.pin) { <button type="button" class="nome" (click)="ver(l.item)">{{ store.nome(l.item) }}</button> } @else { <span class="nome">{{ store.nome(l.item) }}</span> }
+                    @if (novas().has(l.item.id)) { <span class="sa-version sa-version--new">nova</span> }<small>{{ l.item.category }} · {{ l.item.acquisition.condition }}</small></td>
+                  <td>{{ l.item.acquisition.origin }}<small>{{ store.loja(l.item) }}</small></td>
+                  <td class="mono junto">{{ mesAno(l.item.acquisition.date) }}</td>
+                  <td class="num">@if (l.item.acquisition.currency !== 'AOA') { {{ original(l.item.acquisition.amount) }} {{ l.item.acquisition.currency }}<small>× {{ original(l.item.acquisition.rate) }}</small> } @else { — }</td>
+                  <td class="num">{{ l.item.acquisition.freight + l.item.acquisition.taxes ? milhares(l.item.acquisition.freight + l.item.acquisition.taxes) : '—' }}</td>
+                  <td class="num junto forte">{{ kz(totalItem(l.item)) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <div class="recibo__total"><span>Total<small class="mudo so-desktop">preços importados guardados com o câmbio do dia</small></span><span class="mono">{{ kz(total()) }}</span></div>
+      </section>
+
+      <section id="historico" aria-labelledby="h-hist">
+        <div class="cabeca"><h2 id="h-hist" class="subtitulo">Como este setup cresceu</h2>
+          @if (versoes().length > 1) { <a class="elo" [routerLink]="['/', u.handle, 'comparar']" [queryParams]="{ a: anterior()?.n ?? versoes()[0].n, b: anterior() ? v.n : versoes()[1].n }">Comparar versões</a> }</div>
+        <ol class="historico">
+          @for (h of historico(); track h.v.id) {
+            <li><a [routerLink]="ligacao(h.v.n)" [attr.aria-current]="h.v.id === v.id ? 'page' : null">
+              <span class="linha"><span class="sa-version" [class.sa-version--new]="h.v.id === recente()!.id">v{{ h.v.n }}</span><span class="sa-caption fim">{{ mesAno(h.v.createdAt) }}</span></span>
+              <b>{{ h.v.change }}</b><span class="mono pequeno">{{ kz(h.total) }}</span>
+              <span class="etiquetas">@for (e of h.etiquetas; track $index) { <span class="mono">{{ e }}</span> }</span></a></li>
+          }
+        </ol>
+      </section>
+
+      <sa-conversa id="conversa" [v]="v" [autor]="u" />
+    </div>
+
+    <aside class="lado so-desktop" aria-label="Resumo">
+      <section class="painel pilha"><ng-container [ngTemplateOutlet]="autor" /></section>
+      <section class="painel custos"><ng-container [ngTemplateOutlet]="custos" /></section>
+      <div class="linha"><ng-container [ngTemplateOutlet]="acoes" /></div>
+    </aside>
+  </div>
+</div>
+
+<div class="fixas so-mobile"><ng-container [ngTemplateOutlet]="acoes" /></div>
+
+@if (opcoes()) {
+  <sa-sheet titulo="Opções" (fechou)="opcoes.set(false)">
+    <div class="menu">
+      <button type="button" (click)="partilhar()"><sa-icon name="partilhar" />Partilhar a v{{ v.n }}</button>
+      @if (versoes().length > 1) { <a [routerLink]="['/', u.handle, 'comparar']"><sa-icon name="versao" />Comparar versões</a> }
+      @if (!meu()) { <button type="button" (click)="denunciar()"><sa-icon name="denunciar" />Denunciar este setup</button> }
+    </div>
+  </sa-sheet>
+}
+} @else if (versoes().length) { <sa-nao-encontrado titulo="Esta versão não existe" [texto]="'O setup de @' + u.handle + ' vai até à v' + recente()!.n + '.'" [ligacao]="['/', u.handle]" acao="Ver o setup" />
+} @else { <sa-nao-encontrado [titulo]="'@' + u.handle + ' ainda não publicou'" texto="Quando publicar o setup, aparece aqui." [ligacao]="['/perfil', u.handle]" acao="Ver o perfil" /> }
+} @else { <sa-nao-encontrado /> }

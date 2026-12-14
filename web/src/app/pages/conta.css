@@ -1,0 +1,9 @@
+:host { display: block; min-height: 100dvh; }
+.folha { max-width: 400px; margin: 0 auto; padding: var(--space-6) var(--space-4) var(--space-12); display: flex; flex-direction: column; gap: var(--space-5); }
+.folha > sa-logo { margin-bottom: var(--space-6); }
+.ou { display: flex; align-items: center; gap: var(--space-3); color: var(--ink-muted); font-size: 12px; }
+.ou::before, .ou::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+.entre { display: flex; justify-content: space-between; }
+.demo { border: 1px dashed var(--line-strong); border-radius: var(--radius-lg); padding: var(--space-3) var(--space-4); font-size: 13px; display: flex; flex-direction: column; gap: var(--space-2); }
+.prefixo { display: flex; align-items: center; } .prefixo > span { flex: none; margin-right: var(--space-2); }
+@media (min-width: 900px) { .folha { padding-top: var(--space-16); } }
