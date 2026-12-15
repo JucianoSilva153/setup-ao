@@ -1,0 +1,69 @@
+@if (va(); as x) {
+@if (vb(); as y) {
+<div class="pagina estreita">
+  <div class="linha topo">
+    <a class="sa-icon-btn" [routerLink]="['/', handle()]" aria-label="Voltar ao setup"><sa-icon name="voltar" /></a>
+    <div>
+      <h1 class="titulo">Comparar versões</h1>
+      <p class="mono mudo pequeno">setups.ao/{{ handle() }}</p>
+    </div>
+  </div>
+
+  <div class="pares">
+    @for (
+    l of [
+    { v: x, k: 'a', nome: 'Antes' },
+    { v: y, k: 'b', nome: 'Depois' },
+    ];
+    track l.k
+    ) {
+    <section class="pilha pilha--junta" [attr.aria-label]="l.nome">
+      <label class="rotulo" [for]="'sel-' + l.k">{{ l.nome }}</label>
+      <select class="campo" [id]="'sel-' + l.k" (change)="escolher(l.k, $event)">
+        @for (o of versoes(); track o.id) {
+        <option [value]="o.n" [selected]="o.n === l.v.n">
+          v{{ o.n }} · {{ mesAno(o.createdAt) }}
+        </option>
+        }
+      </select>
+      <sa-photo class="foto" [photo]="l.v.photos[0]" [tom]="l.v.userId" [alt]="'Foto da v' + l.v.n" />
+      <b>{{ l.v.change }}</b>
+      <p class="mono">{{ kz(total(l.v.items)) }}</p>
+      <p class="mudo pequeno">{{ l.v.items.length }} peças</p>
+    </section>
+    }
+  </div>
+
+  @if (x.id === y.id) {
+  <div class="sa-alert sa-alert--info">
+    Escolhe duas versões diferentes para ver o que mudou.
+  </div>
+  } @else {
+  <div class="painel linha resumo">
+    <span>Diferença no total</span><span class="mono fim">{{ delta(d()!.custo) }}</span>
+  </div>
+  @for (g of grupos(); track g.nome) {
+  <section class="grupo">
+    <h2 class="subtitulo">
+      {{ g.nome }} <span class="sa-caption">{{ g.itens.length }}</span>
+    </h2>
+    <ul>
+      @for (i of g.itens; track i.id) {
+      <li>
+        <span class="sinal mono" aria-hidden="true">{{ g.sinal }}</span><span class="cresce">{{ store.nome(i)
+          }}<small class="mudo">{{ i.category }} · {{ i.acquisition.origin }}</small></span><span
+          class="mono pequeno">{{ kz(totalItem(i)) }}</span>
+      </li>
+      } @empty {
+      <li class="mudo">Nenhuma peça.</li>
+      }
+    </ul>
+  </section>
+  }
+  }
+</div>
+}
+} @else {
+<sa-nao-encontrado titulo="Não há versões para comparar" [ligacao]="['/', handle()]" acao="Ver o setup"
+  texto="Este setup precisa de pelo menos uma versão publicada." />
+}

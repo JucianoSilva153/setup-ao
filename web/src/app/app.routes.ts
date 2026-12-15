@@ -80,7 +80,7 @@ export const routes: Routes = [
     path: ':handle/comparar',
     title: 'Comparar versões · setups.ao',
     data: { barra: 'nenhuma' },
-    loadComponent: () => import('./pages/comparar').then((m) => m.Comparar),
+    loadComponent: () => import('./pages/comparar/comparar').then((m) => m.Comparar),
   },
   {
     path: ':handle',
