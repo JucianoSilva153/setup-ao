@@ -4,8 +4,7 @@ import { RouterLink } from '@angular/router';
 @Component({
   selector: 'sa-nao-encontrado',
   imports: [RouterLink],
-  template: `<div class="pagina pagina--estreita"><div class="sa-empty"><h1 class="subtitulo">{{ titulo() }}</h1><p>{{ texto() }}</p>
-    <a class="sa-btn sa-btn--primary" [routerLink]="ligacao()">{{ acao() }}</a></div></div>`,
+  templateUrl: 'nao-encontrado.html',
 })
 export class NaoEncontrado {
   readonly titulo = input('Esta página não existe');
