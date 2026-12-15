@@ -35,12 +35,12 @@ export const routes: Routes = [
   {
     path: 'perfil',
     title: 'Perfil · setups.ao',
-    loadComponent: () => import('./pages/perfil').then((m) => m.Perfil),
+    loadComponent: () => import('./pages/perfil/perfil').then((m) => m.Perfil),
   },
   {
     path: 'perfil/:handle',
     title: 'Perfil · setups.ao',
-    loadComponent: () => import('./pages/perfil').then((m) => m.Perfil),
+    loadComponent: () => import('./pages/perfil/perfil').then((m) => m.Perfil),
   },
   {
     path: 'definicoes',

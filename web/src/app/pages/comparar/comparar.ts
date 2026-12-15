@@ -5,7 +5,7 @@ import { delta, kz, mesAno, total, totalItem } from '../../core/format';
 import { Store } from '../../core/store';
 import { Icon } from '../../shared/icon';
 import { SetupPhoto } from '../../shared/ui-parts';
-import { NaoEncontrado } from '../nao-encontrado';
+import { NaoEncontrado } from '../nao-encontrado/nao-encontrado';
 
 @Component({
   selector: 'sa-comparar',
