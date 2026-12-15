@@ -21,7 +21,7 @@ import { Icon } from '../shared/icon';
 import { CostBar, fatiasCusto } from '../shared/setup-card';
 import { Avatar, FollowButton, SetupPhoto, Sheet } from '../shared/ui-parts';
 import { Conversa } from './conversa/conversa';
-import { NaoEncontrado } from './nao-encontrado';
+import { NaoEncontrado } from './nao-encontrado/nao-encontrado';
 
 @Component({
   selector: 'sa-setup-page',

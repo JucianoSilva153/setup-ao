@@ -14,7 +14,7 @@ export const routes: Routes = [
   {
     path: 'perguntas',
     title: 'Perguntas · setups.ao',
-    loadComponent: () => import('./pages/perguntas').then((m) => m.Perguntas),
+    loadComponent: () => import('./pages/perguntas/perguntas').then((m) => m.Perguntas),
   },
   {
     path: 'colecoes',

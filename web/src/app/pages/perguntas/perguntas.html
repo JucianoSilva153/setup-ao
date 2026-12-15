@@ -1,0 +1,49 @@
+<div class="pagina pagina--estreita">
+  <h1>Perguntas</h1>
+  <p class="mudo intro">
+    O que a comunidade quer saber sobre os setups. Se tens a peça, a tua resposta ajuda.
+  </p>
+  <div class="separadores" role="group" aria-label="Estado">
+    <button type="button" [attr.aria-pressed]="!respondidas()" (click)="ir({ estado: null })">
+      Por responder <span class="mono">{{ store.perguntasAbertas().length }}</span>
+    </button>
+    <button type="button" [attr.aria-pressed]="respondidas()" (click)="ir({ estado: 'respondidas' })">
+      Com resposta útil
+      <span class="mono">{{ store.perguntas().length - store.perguntasAbertas().length }}</span>
+    </button>
+  </div>
+  <div class="temas" role="group" aria-label="Tema">
+    <button type="button" class="sa-chip" [attr.aria-pressed]="!tema()" (click)="ir({ tema: null })">
+      Todos os temas
+    </button>
+    @for (t of temas(); track t) {
+    <button type="button" class="sa-chip" [attr.aria-pressed]="tema() === t" (click)="ir({ tema: t })">
+      {{ t }}
+    </button>
+    }
+  </div>
+  <ul class="pilha pilha--junta">
+    @for (p of lista(); track p.comment.id) {
+    <li>
+      <a class="painel" [routerLink]="['/', store.user(p.version.userId).handle, 'v' + p.version.n]"
+        [fragment]="'c-' + p.comment.id">
+        <span class="linha"><sa-avatar [user]="store.user(p.comment.userId)" [size]="24" /><span
+            class="pequeno"><b>&#64;{{ store.user(p.comment.userId).handle }}</b><span class="mudo">&ngsp;· {{
+              ha(p.comment.createdAt) }}</span></span><span class="sa-tag sa-tag--outline fim">{{ p.tema
+            }}</span></span>
+        <span class="texto">{{ p.comment.body }}</span>
+        <span class="mudo pequeno">No setup de &#64;{{ store.user(p.version.userId).handle }} ·
+          {{ plural(p.respostas.length, 'resposta', 'respostas') }}{{ querem(p.comment) }}</span>
+      </a>
+    </li>
+    } @empty {
+    <li class="sa-empty">
+      <h3>Nada por aqui</h3>
+      <p>Não há perguntas com estes filtros.</p>
+      <button type="button" class="sa-btn" (click)="ir({ tema: null, estado: null })">
+        Limpar filtros
+      </button>
+    </li>
+    }
+  </ul>
+</div>
