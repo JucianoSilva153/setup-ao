@@ -1,0 +1,44 @@
+.cols {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: var(--space-4);
+}
+
+.col {
+  display: block;
+}
+
+.col b {
+  display: block;
+  margin-top: var(--space-2);
+  font: 600 14px/20px var(--font-sans);
+}
+
+.mosaico {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 2px;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: var(--surface-chip);
+  place-items: stretch;
+}
+
+.mosaico sa-icon {
+  grid-column: 1 / -1;
+  place-self: center;
+  color: var(--ink-muted);
+}
+
+.f:only-child {
+  grid-column: 1 / -1;
+}
+
+.todos {
+  margin: var(--space-8) 0 var(--space-3);
+}
+
+.largo {
+  grid-column: 1 / -1;
+}

@@ -19,12 +19,13 @@ export const routes: Routes = [
   {
     path: 'colecoes',
     title: 'Coleções · setups.ao',
-    loadComponent: () => import('./pages/colecoes').then((m) => m.Colecoes),
+    loadComponent: () => import('./pages/colecoes/colecoes').then((m) => m.Colecoes),
   },
   {
     path: 'colecoes/:id',
     title: 'Coleção · setups.ao',
-    loadComponent: () => import('./pages/colecoes').then((m) => m.ColecaoDetalhe),
+    loadComponent: () =>
+      import('./pages/colecoes/detalhes/colecoes-detalhes').then((m) => m.ColecaoDetalhe),
   },
   {
     path: 'notificacoes',
