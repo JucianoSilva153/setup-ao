@@ -2,7 +2,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, effect, inject, input, linkedSignal, signal } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
 import { Router, RouterLink } from '@angular/router';
-import { diferencas } from '../core/diff';
+import { diferencas } from '../../core/diff';
 import {
   delta,
   haQuanto,
@@ -13,15 +13,15 @@ import {
   total,
   valorOriginal,
   totalItem,
-} from '../core/format';
-import { CATEGORIAS, Categoria, GRUPOS_ORIGEM, Item, grupoOrigem } from '../core/models';
-import { Store } from '../core/store';
-import { Ui } from '../core/ui';
-import { Icon } from '../shared/icon';
-import { CostBar, fatiasCusto } from '../shared/setup-card';
-import { Avatar, FollowButton, SetupPhoto, Sheet } from '../shared/ui-parts';
-import { Conversa } from './conversa/conversa';
-import { NaoEncontrado } from './nao-encontrado/nao-encontrado';
+} from '../../core/format';
+import { CATEGORIAS, Categoria, GRUPOS_ORIGEM, Item, grupoOrigem } from '../../core/models';
+import { Store } from '../../core/store';
+import { Ui } from '../../core/ui';
+import { Icon } from '../../shared/icon';
+import { CostBar, fatiasCusto } from '../../shared/setup-card';
+import { Avatar, FollowButton, SetupPhoto, Sheet } from '../../shared/ui-parts';
+import { Conversa } from '../conversa/conversa';
+import { NaoEncontrado } from '../nao-encontrado/nao-encontrado';
 
 @Component({
   selector: 'sa-setup-page',
@@ -159,11 +159,9 @@ export class SetupPage {
     this.aberta.set(this.aberta() === item.id ? null : item.id);
   }
   protected ir(id: string): void {
-    document
-      .getElementById(id)
-      ?.scrollIntoView({
-        behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
-      });
+    document.getElementById(id)?.scrollIntoView({
+      behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+    });
   }
   protected ligacao(n: number) {
     return ['/', this.handle(), ...(n === this.recente()?.n ? [] : [`v${n}`])];

@@ -85,12 +85,12 @@ export const routes: Routes = [
   {
     path: ':handle',
     data: { barra: 'nenhuma' },
-    loadComponent: () => import('./pages/setup').then((m) => m.SetupPage),
+    loadComponent: () => import('./pages/setup/setup').then((m) => m.SetupPage),
   },
   {
     path: ':handle/:versao',
     data: { barra: 'nenhuma' },
-    loadComponent: () => import('./pages/setup').then((m) => m.SetupPage),
+    loadComponent: () => import('./pages/setup/setup').then((m) => m.SetupPage),
   },
   {
     path: '**',
