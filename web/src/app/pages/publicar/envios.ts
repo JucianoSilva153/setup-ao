@@ -2,7 +2,10 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { Store } from '../../core/store';
 import { Ui } from '../../core/ui';
 
-interface Envio { pct: number; parado: boolean; }
+interface Envio {
+  pct: number;
+  parado: boolean;
+}
 const LADO_MAX = 1000;
 
 /**
@@ -27,7 +30,9 @@ export class Envios {
       ? `A rede caiu aos ${pct}%. Voltamos a tentar e continua de onde parou.`
       : `${quem} a enviar (${pct}%). Se a rede cair, continua de onde parou.`;
   });
-  envio(id: string): Envio | undefined { return this.mapa()[id]; }
+  envio(id: string): Envio | undefined {
+    return this.mapa()[id];
+  }
 
   async juntar(ficheiros: File[]): Promise<void> {
     for (const f of ficheiros) {
@@ -36,7 +41,9 @@ export class Envios {
       try {
         const src = await this.reduzir(f);
         const id = this.store.novaPecaId();
-        this.store.mudarRascunho({ photos: [...(this.store.rascunho()?.photos ?? []), { id, src }] });
+        this.store.mudarRascunho({
+          photos: [...(this.store.rascunho()?.photos ?? []), { id, src }],
+        });
         this.enviar(id);
       } catch {
         this.ui.toast(`Não deu para abrir «${f.name}». Escolhe um JPG, PNG ou WebP.`);
@@ -57,12 +64,13 @@ export class Envios {
   }
 
   private enviar(id: string): void {
-    const por = (e: Envio | null) => this.mapa.update((m) => {
-      const n = { ...m };
-      if (e) n[id] = e;
-      else delete n[id];
-      return n;
-    });
+    const por = (e: Envio | null) =>
+      this.mapa.update((m) => {
+        const n = { ...m };
+        if (e) n[id] = e;
+        else delete n[id];
+        return n;
+      });
     let pct = 0;
     const passo = () => {
       pct += 10;
