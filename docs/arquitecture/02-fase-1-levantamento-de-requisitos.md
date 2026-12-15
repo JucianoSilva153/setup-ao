@@ -81,3 +81,22 @@ O levantamento foi conduzido de forma interativa: apresentação de análise cr�
 ## 7. Estado Final
 
 Fase 1 aprovada. Avanço autorizado para a **Fase 2 — Design de Alto Nível**.
+
+## Revisão — 2026-12-14
+
+**Mudança:** a aprovação do design "Kitanda v3" (ver `docs/design/02-telas-e-fluxos.md`) acrescenta requisitos sociais que não constavam desta fase:
+
+1. **Seguir pessoas.** Um utilizador pode seguir outro. Como cada utilizador tem um único setup (4.1), seguir uma pessoa é seguir o seu setup. Serve para: "Novas versões" no início, prova social filtrada ("@mira, que segues, achou inspirador"), "Quem seguir" e o contador de seguidores.
+2. **Resposta útil.** Numa conversa de uma versão, quem fez a pergunta (comentário de topo) pode marcar **uma** resposta como útil. A resposta útil fica no topo e conta no perfil de quem respondeu ("31 respostas úteis").
+3. **Comentário sobre uma peça.** Um comentário pode referir-se a uma peça específica da versão ("sobre 03 UPS"), sem deixar de pertencer à versão (4.1).
+4. **"Também quero saber".** Outros utilizadores podem juntar-se a uma pergunta sem a repetir. Recebem notificação quando houver resposta útil.
+5. **Gostos em comentários.** Um gosto simples em comentários e respostas.
+6. **Perguntas abertas.** Vista agregada das perguntas (comentários de topo) ainda sem resposta útil, em toda a plataforma. É uma consulta, não uma entidade nova.
+
+**Notificações (4.4):** passam a existir os eventos "nova versão de quem segues", "a tua resposta foi marcada como útil" e "a pergunta que segues tem resposta útil". Proposta: "nova versão de quem segues" vai num **resumo diário por email**, não um email por evento, para não esgotar o plano gratuito do Resend nem fazer spam.
+
+**Descartado:** o indicador "@mira está a escrever…" que aparece no mockup. Exigiria comunicação em tempo real (WebSockets/SignalR), que nenhuma fase previu e que não se justifica para algumas centenas de utilizadores (4.6). Fica fora do MVP.
+
+**Porquê:** a validação do design mostrou que, sem sinais de comunidade, a plataforma parece um catálogo. Seguir e resposta útil reforçam diretamente a tese do produto (referências locais reais e troca prática de experiências, secção 7 da visão) sem mexer no modelo de setup e versões.
+
+**Impacto:** novas entidades e campos na Fase 4 (proposta na revisão de 2026-12-14 de `05-fase-4-modelagem-de-dados.md`, **por aprovar**). Nenhum impacto na stack (Fase 3) nem na infraestrutura (Fase 6).

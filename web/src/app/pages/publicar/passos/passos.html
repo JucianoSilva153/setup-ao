@@ -1,0 +1,43 @@
+<div>
+  <h1>Fotos</h1>
+  <p class="mudo">
+    A primeira é a capa. Com luz do dia e o setup inteiro, as peças percebem-se melhor.
+  </p>
+</div>
+<ul class="fotos">
+  @for (f of d().photos; track f.id; let i = $index) {
+  <li class="caixa">
+    <sa-photo class="foto" [photo]="f" [tom]="store.me()?.id ?? ''" [alt]="'Foto ' + (i + 1)" />
+    @if (i === 0) {
+    <span class="sa-tag capa">Capa</span>
+    }
+    @if (envios.envio(f.id); as e) {
+    <span class="barrinha" aria-hidden="true"><span [style.width.%]="e.pct"></span></span>
+    }
+    <div class="linha">
+      @if (i > 0) {
+      <button type="button" class="sa-btn sa-btn--ghost sa-btn--sm" (click)="capa(f.id)">
+        Usar como capa
+      </button>
+      }
+      <button type="button" class="sa-icon-btn sa-icon-btn--ghost fim" [attr.aria-label]="'Tirar foto ' + (i + 1)"
+        (click)="tirar(f.id)">
+        <sa-icon name="apagar" [size]="16" />
+      </button>
+    </div>
+  </li>
+  }
+</ul>
+@if (d().photos.length < 8) { <label class="juntar"><sa-icon name="foto" [size]="24" /><b>Juntar fotos</b><span
+    class="mudo pequeno">{{ d().photos.length }} de 8 · reduzimos cada uma antes de enviar, para poupar
+    dados</span>
+  <input class="so-leitor" type="file" accept="image/*" multiple (change)="escolher($event)" /></label>
+  }
+  <div class="sa-alert sa-alert--info">
+    <sa-icon name="escudo" [size]="16" /><span>Tiramos da foto a localização e os dados do telemóvel. Confirma que não
+      se vê a morada,
+      documentos ou palavras-passe.</span>
+  </div>
+  <div class="rodape">
+    <a class="sa-btn sa-btn--primary" routerLink="/publicar/pecas">Continuar para peças</a>
+  </div>

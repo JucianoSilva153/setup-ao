@@ -68,10 +68,34 @@ Foi produzido um diagrama entidade-relacionamento cobrindo o núcleo do domínio
 
 Fase 4 aprovada, com uma revisão de modelagem feita durante a própria fase (bookmarks/reações por versão específica, não por setup genérico) antes do fecho. Avanço autorizado para a **Fase 5 — Design da API e Comunicação**.
 
-## Revis�o � 2026-09-04
+## Revisão — 2026-09-04
 
-**Mudan�a:** a entidade `User` passou a derivar de `IdentityUser<Guid>` e o `SetupsAoDbContext` passou a herdar de `IdentityDbContext<User, IdentityRole<Guid>, Guid>`. Em consequ�ncia, a tabela `users` (tal como modelada na sec��o 4.1) foi substitu�da pelas tabelas `AspNet*` geridas pelo ASP.NET Core Identity (`AspNetUsers`, `AspNetRoles`, `AspNetUserRoles`, `AspNetUserClaims`, `AspNetUserLogins`, `AspNetUserTokens`; a schema v3 do Identity adiciona ainda suporte a passkeys/WebAuthN).
+**Mudança:** a entidade `User` passou a derivar de `IdentityUser<Guid>` e o `SetupsAoDbContext` passou a herdar de `IdentityDbContext<User, IdentityRole<Guid>, Guid>`. Em consequência, a tabela `users` (tal como modelada na secção 4.1) foi substituída pelas tabelas `AspNet*` geridas pelo ASP.NET Core Identity (`AspNetUsers`, `AspNetRoles`, `AspNetUserRoles`, `AspNetUserClaims`, `AspNetUserLogins`, `AspNetUserTokens`; a schema v3 do Identity adiciona ainda suporte a passkeys/WebAuthN).
 
-**Porqu�:** a Fase 3 decidiu usar ASP.NET Core Identity para autentica��o email/password + OAuth Google. A integra��o idiom�tica do Identity exige que a entidade do utilizador seja o `IdentityUser`; manter a tabela `users` de dom�nio puro obrigaria a duas no��es de utilizador (uma de dom�nio, outra do Identity) a sincronizar � mais complexo e fr�gil. A decis�o aprovada foi tornar a entidade de dom�nio E o registo de autentica��o na mesma coisa.
+**Porquê:** a Fase 3 decidiu usar ASP.NET Core Identity para autenticação email/password + OAuth Google. A integração idiomática do Identity exige que a entidade do utilizador seja o `IdentityUser`; manter a tabela `users` de domínio puro obrigaria a duas noções de utilizador (uma de domínio, outra do Identity) a sincronizar — mais complexo e frágil. A decisão aprovada foi tornar a entidade de domínio E o registo de autenticação na mesma coisa.
 
-**Impacto:** as rela��es 1:N que apontavam para `users` (`setups.user_id`, `comments.user_id`, `reactions.user_id`, `bookmarks.user_id`, `collections.user_id`) passam a referenciar `AspNetUsers.id` com `ON DELETE CASCADE` (comportamento padr�o do Identity). O �ndice �nico `users.email` foi absorvido pelo �ndice �nico `AspNetUsers.NormalizedEmail` do Identity. A migra��o inicial foi regenerada de raiz (a anterior nunca foi aplicada a nenhuma base de dados � estava bloqueada pela indisponibilidade de Docker).
+**Impacto:** as relações 1:N que apontavam para `users` (`setups.user_id`, `comments.user_id`, `reactions.user_id`, `bookmarks.user_id`, `collections.user_id`) passam a referenciar `AspNetUsers.id` com `ON DELETE CASCADE` (comportamento padrão do Identity). O índice único `users.email` foi absorvido pelo índice único `AspNetUsers.NormalizedEmail` do Identity. A migração inicial foi regenerada de raiz (a anterior nunca foi aplicada a nenhuma base de dados — estava bloqueada pela indisponibilidade de Docker).
+
+## Revisão — 2026-12-14 (proposta, por aprovar)
+
+**Contexto:** os requisitos sociais acrescentados em `02-fase-1-levantamento-de-requisitos.md` (revisão de 2026-12-14) precisam de modelagem. Esta secção é uma **proposta**: só entra no código depois de aprovada. Mantém-se o princípio de não criar entidades especulativas.
+
+**Proposta:**
+
+| Requisito | Modelagem | Notas |
+|---|---|---|
+| Seguir | Nova tabela `follows` (`follower_id`, `followed_id`, `created_at`, `last_seen_at`). PK composta; `CHECK (follower_id <> followed_id)`; índice em `followed_id`. | Segue-se o **utilizador** (1:1 com `Setup`). `last_seen_at` alimenta o "N por ver" das novas versões, sem tabela de leituras por versão. |
+| Resposta útil | Campo `helpful_reply_id` (nullable, FK para `comments`) no **comentário de topo**. | Uma só resposta útil por pergunta, garantida pelo próprio modelo. A regra "a resposta tem de ser filha desta pergunta" e "só o autor da pergunta marca" fica no domínio. As contagens do perfil fazem-se por consulta. |
+| Comentário sobre peça | Campo `item_id` (nullable, FK para `items`) em `comments`. | Validação no domínio: o item pertence à mesma `SetupVersion` do comentário. Respeita a invariante "comentários por versão". |
+| "Também quero saber" | Nova tabela `comment_followers` (`comment_id`, `user_id`, `created_at`), PK composta. | Também serve de lista de destinatários da notificação de resposta útil. |
+| Gostos em comentários | Nova tabela `comment_likes` (`comment_id`, `user_id`, `created_at`), PK composta. | Separada de `Reaction`, que aponta para `SetupVersion` (4.3) e não deve passar a ser polimórfica. |
+| Perguntas abertas | Sem entidade. Consulta sobre `comments` com `parent_comment_id IS NULL AND helpful_reply_id IS NULL AND deleted_at IS NULL`. | Índice parcial com essa condição, ordenado por `created_at`. O tema vem da categoria do `item_id`, quando existe. |
+
+**Alternativas descartadas:**
+- *Seguir o `Setup` em vez do utilizador:* equivalente hoje (1:1), mas o utilizador é a entidade estável e o `Setup` tem soft delete.
+- *Tabela `setup_version_views` para "por ver":* mais exata, mas cresce com cada visualização. `last_seen_at` por relação de seguir chega para o MVP.
+- *Reutilizar `Reaction` para gostos em comentários:* exigiria `target_type` polimórfico e partiria a constraint única de 4.3.
+
+**Soft delete:** se a resposta marcada como útil for apagada (`deleted_at`), `helpful_reply_id` mantém-se e a interface mostra "resposta removida"; o autor da pergunta pode marcar outra.
+
+**Reconsiderar quando:** o "por ver" precisar de ser exato por versão (por exemplo, notificações push), ou o volume de gostos em comentários justificar contadores desnormalizados.

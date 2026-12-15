@@ -4,7 +4,7 @@
 
 - **Fase de design apenas** — ainda não há código. `src/` está vazio; sem `README` substantivo, sem `*.sln`/`*.csproj`/`package.json`, sem build, testes, lint, CI ou workflow. Não há commits (`main` sem histórico).
 - A fonte de verdade do produto e da arquitetura são os **7 documentos em `docs/arquitecture/`** (`01` visão do produto; `02`–`07` fases 1–6). Todos em português (pt-PT); documentos novos seguem esse idioma.
-- **Atenção ao caminho:** é `docs/arquitecture/` (typo intencional existente — não "architecture"). `docs/design/` está vazio.
+- **Atenção ao caminho:** é `docs/arquitecture/` (typo intencional existente — não "architecture"). `docs/design/` tem a identidade visual, o design system e as telas aprovadas — começar por `docs/design/01-identidade-visual-e-design-system.md` antes de qualquer trabalho de frontend.
 
 ## Stack técnica decidida e aprovada (docs Fase 3, 5 e 6)
 
@@ -52,6 +52,7 @@ Consultar sempre `docs/arquitecture/` antes de qualquer decisão que toque stack
 - `05-fase-4-modelagem-de-dados.md` — entidades, versionamento de setups, normalização de produtos
 - `06-fase-5-api-e-comunicacao.md` — REST, paginação, fluxo de upload, idempotência
 - `07-fase-6-infraestrutura-devops-observabilidade.md` — CI/CD, secrets, backups, alertas
+- `docs/design/01-identidade-visual-e-design-system.md` + `02-telas-e-fluxos.md` — marca, tokens, componentes, telas aprovadas (frontend usa só `var(--token)`, nunca cores/medidas literais)
 
 Se uma tarefa não tiver resposta clara nestes documentos, **não inventes uma decisão arquitetural silenciosamente dentro do código** — trata-a como decisão nova e propõe explicitamente antes de implementar.
 

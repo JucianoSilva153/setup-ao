@@ -17,7 +17,7 @@ const txt = (n: number) => (n ? valorOriginal(n) : '');
 @Component({
   selector: 'sa-peca',
   imports: [FormsModule, RouterLink, Icon, SetupPhoto],
-  styleUrl: './passos.css',
+  styleUrl: './passos/passos.css',
   template: `
     <div class="linha"><a class="sa-icon-btn" routerLink="/publicar/pecas" aria-label="Voltar às peças"><sa-icon name="voltar" /></a><h1>{{ id() === 'nova' ? 'Adicionar peça' : 'Editar peça' }}</h1></div>
 

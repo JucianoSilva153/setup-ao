@@ -2,7 +2,7 @@ import { Routes } from '@angular/router';
 import { Envios } from './envios';
 import { Peca } from './peca';
 import { Publicar } from './publicar';
-import { Detalhes, Fotos, Pecas, Previa, Rever } from './passos';
+import { Detalhes, Fotos, Pecas, Previa, Rever } from './passos/passos';
 
 export const rotas: Routes = [
   {
