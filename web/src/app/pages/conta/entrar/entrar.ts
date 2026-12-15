@@ -8,7 +8,7 @@ import { EMAIL } from '../conta';
 @Component({
   selector: 'sa-entrar',
   imports: [FormsModule, RouterLink, Logo],
-  styleUrl: '../auth.css',
+  styleUrl: '../conta.css',
   templateUrl: 'entrar.html',
 })
 export class Entrar {

@@ -9,7 +9,7 @@ export const routes: Routes = [
     path: '',
     pathMatch: 'full',
     title: 'setups.ao',
-    loadComponent: () => import('./pages/feed').then((m) => m.Feed),
+    loadComponent: () => import('./pages/feed/feed').then((m) => m.Feed),
   },
   {
     path: 'perguntas',
@@ -45,7 +45,7 @@ export const routes: Routes = [
   {
     path: 'definicoes',
     title: 'Definições · setups.ao',
-    loadComponent: () => import('./pages/definicoes').then((m) => m.Definicoes),
+    loadComponent: () => import('./pages/definicoes/definicoes').then((m) => m.Definicoes),
   },
   {
     path: 'entrar',
