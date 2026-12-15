@@ -1,0 +1,17 @@
+.pref {
+  min-height: var(--size-touch);
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.pref:last-child {
+  border: 0;
+}
+
+.demo {
+  border-style: dashed;
+  border-color: var(--line-strong);
+}
+
+p.pequeno {
+  margin-top: var(--space-1);
+}

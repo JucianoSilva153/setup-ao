@@ -1,0 +1,90 @@
+<div class="pagina pagina--estreita pilha">
+  <h1>Definições</h1>
+  @if (store.me(); as me) {
+  <form class="painel pilha" (ngSubmit)="guardar()">
+    <h2 class="subtitulo">Perfil</h2>
+    <div>
+      <label class="rotulo" for="d-nome">Nome</label><input id="d-nome" name="nome" class="campo" maxlength="60"
+        autocomplete="name" [(ngModel)]="nome" [attr.aria-invalid]="!nome().trim() || null" />
+      @if (!nome().trim()) {
+      <p class="erro">Escreve o teu nome.</p>
+      }
+    </div>
+    <div>
+      <label class="rotulo" for="d-bio">Bio</label><textarea id="d-bio" name="bio" class="campo" rows="2"
+        maxlength="160" [(ngModel)]="bio"></textarea>
+      <p class="mudo pequeno">{{ bio().length }} de 160</p>
+    </div>
+    <div>
+      <label class="rotulo" for="d-loc">Localização (opcional)</label><input id="d-loc" name="loc" class="campo"
+        maxlength="60" placeholder="Ex.: Luanda" [(ngModel)]="location" />
+      <p class="mudo pequeno">
+        Fica pública no teu perfil. A cidade chega, não ponhas a morada.
+      </p>
+    </div>
+    <div class="linha">
+      <button class="sa-btn sa-btn--primary" [disabled]="!nome().trim()">
+        Guardar perfil
+      </button>
+    </div>
+  </form>
+  } @else {
+  <sa-precisa-sessao titulo="Entra para editar o teu perfil" />
+  }
+
+  <section class="painel pilha">
+    <h2 class="subtitulo">Tema</h2>
+    <div class="linha linha--quebra">
+      @for (t of temas; track t.nome) {
+      <button type="button" class="sa-chip" [attr.aria-pressed]="escolhido() === t.v" (click)="mudarTema(t.v)">
+        {{ t.nome }}
+      </button>
+      }
+    </div>
+  </section>
+
+  @if (store.me(); as me) {
+  <section class="painel">
+    <h2 class="subtitulo">Emails</h2>
+    <p class="mudo pequeno">As notificações dentro do site aparecem sempre.</p>
+    @for (p of prefs; track p.k) {
+    <label class="marca pref"><input type="checkbox" [checked]="me.emailPrefs[p.k]" (change)="pref(me, p.k)" />{{
+      p.nome
+      }}</label>
+    }
+  </section>
+  <section class="painel linha">
+    <span class="cresce"><b>Sessão</b><br /><span class="mudo pequeno">{{ me.email }}</span></span><button type="button"
+      class="sa-btn" (click)="sair()">Sair</button>
+  </section>
+  }
+
+  <section class="painel pilha demo">
+    <div>
+      <h2 class="subtitulo">Demonstração</h2>
+      <p class="mudo pequeno">
+        Só existe nesta versão com dados de exemplo. Muda de conta para veres cada papel.
+      </p>
+    </div>
+    <div class="linha linha--quebra">
+      @for (c of contas; track c.id) {
+      <button type="button" class="sa-chip" [attr.aria-pressed]="(store.me()?.id ?? '') === c.id" (click)="conta(c.id)">
+        {{ c.nome }}
+      </button>
+      }
+    </div>
+    <div>
+      <button type="button" class="sa-btn" (click)="confirmar.set(true)">
+        Repor dados de exemplo
+      </button>
+    </div>
+  </section>
+</div>
+@if (confirmar()) {
+<sa-sheet titulo="Repor dados de exemplo" (fechou)="confirmar.set(false)">
+  <p>Tudo o que publicaste, comentaste ou guardaste neste browser desaparece.</p>
+  <button type="button" class="sa-btn sa-btn--danger" (click)="repor()">
+    Repor dados
+  </button>
+</sa-sheet>
+}
