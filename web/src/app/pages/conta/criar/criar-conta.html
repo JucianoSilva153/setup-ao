@@ -1,0 +1,40 @@
+<div class="folha">
+  <sa-logo />
+  <div>
+    <h1 class="titulo">Criar conta</h1>
+    <p class="mudo">Publica o teu setup e guarda os que te inspiram.</p>
+  </div>
+  <form class="pilha" (ngSubmit)="criar()" novalidate>
+    <div>
+      <label class="rotulo" for="n">Nome</label><input id="n" name="nome" class="campo" maxlength="60"
+        autocomplete="name" [ngModel]="nome()" (ngModelChange)="mudarNome($event)"
+        [attr.aria-invalid]="!!erro('nome') || null" aria-describedby="en" />
+      <p id="en" class="erro">{{ erro('nome') }}</p>
+    </div>
+    <div>
+      <label class="rotulo" for="h">Nome de utilizador</label>
+      <div class="prefixo">
+        <span class="mono mudo">setups.ao/</span><input id="h" name="handle" class="campo mono" maxlength="24"
+          autocapitalize="none" autocomplete="username" [ngModel]="handle()" (ngModelChange)="mudarHandle($event)"
+          [attr.aria-invalid]="!!erro('handle') || null" aria-describedby="eh" />
+      </div>
+      <p id="eh" class="erro">{{ erro('handle') }}</p>
+    </div>
+    <div>
+      <label class="rotulo" for="m">Email</label><input id="m" name="email" type="email" class="campo"
+        autocomplete="email" [(ngModel)]="email" [attr.aria-invalid]="!!erro('email') || null" aria-describedby="em" />
+      <p id="em" class="erro">{{ erro('email') }}</p>
+    </div>
+    <div>
+      <label class="rotulo" for="w">Palavra-passe</label><input id="w" name="pass" type="password" class="campo"
+        autocomplete="new-password" [(ngModel)]="pass" [attr.aria-invalid]="!!erro('pass') || null"
+        aria-describedby="ew" />
+      <p id="ew" class="erro">{{ erro('pass') }}</p>
+      <p class="mudo pequeno">
+        Pelo menos 8 caracteres. Na demonstração não é guardada, por isso usa uma inventada.
+      </p>
+    </div>
+    <button class="sa-btn sa-btn--primary">Criar conta</button>
+  </form>
+  <p class="pequeno">Já tens conta? <a class="elo" routerLink="/entrar">Entrar</a></p>
+</div>

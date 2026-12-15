@@ -1,0 +1,36 @@
+<div class="folha">
+  <sa-logo />
+  <h1 class="titulo">Entrar</h1>
+  <button type="button" class="sa-btn" (click)="como('joao.s')">Continuar com Google</button>
+  <span class="ou">ou com email</span>
+  <form class="pilha" (ngSubmit)="entrar()" novalidate>
+    <div>
+      <label class="rotulo" for="e">Email</label><input id="e" name="email" type="email" class="campo"
+        autocomplete="email" inputmode="email" [(ngModel)]="email" [attr.aria-invalid]="!!erroEmail() || null"
+        aria-describedby="ee" />
+      <p id="ee" class="erro" aria-live="polite">{{ erroEmail() }}</p>
+    </div>
+    <div>
+      <div class="entre">
+        <label class="rotulo" for="p">Palavra-passe</label><a class="elo" routerLink="/recuperar">Esqueci-me</a>
+      </div>
+      <input id="p" name="pass" type="password" class="campo" autocomplete="current-password" [(ngModel)]="pass"
+        [attr.aria-invalid]="!!erroPass() || null" aria-describedby="ep" />
+      <p id="ep" class="erro" aria-live="polite">{{ erroPass() }}</p>
+    </div>
+    <button class="sa-btn sa-btn--primary" [disabled]="aEntrar()">
+      {{ aEntrar() ? 'A entrar' : 'Entrar' }}
+    </button>
+  </form>
+  <p class="pequeno">
+    Ainda não tens conta? <a class="elo" routerLink="/criar-conta">Criar conta</a>
+  </p>
+  <div class="demo">
+    <b>Contas de exemplo</b><span class="mudo">Nada sai deste browser. Não uses a tua palavra-passe verdadeira.</span>
+    <div class="linha linha--quebra">
+      <button type="button" class="sa-chip" (click)="como('joao.s')">João</button><button type="button" class="sa-chip"
+        (click)="como('nelson.dev')">Nelson</button><button type="button" class="sa-chip"
+        (click)="como('equipa')">Equipa (admin)</button>
+    </div>
+  </div>
+</div>
