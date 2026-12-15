@@ -51,19 +51,19 @@ export const routes: Routes = [
     path: 'entrar',
     title: 'Entrar · setups.ao',
     data: { barra: 'foco' },
-    loadComponent: () => import('./pages/auth/conta').then((m) => m.Entrar),
+    loadComponent: () => import('./pages/conta/entrar/entrar').then((m) => m.Entrar),
   },
   {
     path: 'criar-conta',
     title: 'Criar conta · setups.ao',
     data: { barra: 'foco' },
-    loadComponent: () => import('./pages/auth/conta').then((m) => m.CriarConta),
+    loadComponent: () => import('./pages/conta/criar/criar-conta').then((m) => m.CriarConta),
   },
   {
     path: 'recuperar',
     title: 'Recuperar palavra-passe · setups.ao',
     data: { barra: 'foco' },
-    loadComponent: () => import('./pages/auth/conta').then((m) => m.Recuperar),
+    loadComponent: () => import('./pages/conta/recuperar/recuperar-conta').then((m) => m.Recuperar),
   },
   {
     path: 'publicar',
