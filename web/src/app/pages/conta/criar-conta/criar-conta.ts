@@ -10,7 +10,7 @@ import { semAcentos } from '../../../core/format';
 @Component({
   selector: 'sa-criar-conta',
   imports: [FormsModule, RouterLink, Logo],
-  styleUrl: '../auth.css',
+  styleUrl: '../conta.css',
   templateUrl: 'criar-conta.html',
 })
 export class CriarConta {
