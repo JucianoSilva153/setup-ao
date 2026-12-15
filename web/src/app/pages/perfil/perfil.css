@@ -1,0 +1,84 @@
+.perfil {
+  max-width: 920px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-4);
+}
+
+.bio {
+  max-width: 62ch;
+}
+
+.numeros {
+  display: flex;
+  gap: var(--space-8);
+}
+
+.numeros dd {
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.numeros dt {
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.atalhos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.atalhos a {
+  flex: 1 1 130px;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  font: 600 13px/18px var(--font-sans);
+}
+
+.corpo {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.corpo h2 {
+  margin-bottom: var(--space-3);
+}
+
+li a {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 56px;
+  border-bottom: 1px solid var(--line-soft);
+  font-size: 14px;
+}
+
+small {
+  display: block;
+  font-size: 12px;
+}
+
+.nova {
+  margin-top: var(--space-4);
+}
+
+@media (min-width: 900px) {
+  .corpo {
+    grid-template-columns: 380px 1fr;
+  }
+}
