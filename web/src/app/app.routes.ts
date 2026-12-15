@@ -30,7 +30,7 @@ export const routes: Routes = [
   {
     path: 'notificacoes',
     title: 'Notificações · setups.ao',
-    loadComponent: () => import('./pages/notificacoes').then((m) => m.Notificacoes),
+    loadComponent: () => import('./pages/notificacoes/notificacoes').then((m) => m.Notificacoes),
   },
   {
     path: 'perfil',
@@ -95,6 +95,7 @@ export const routes: Routes = [
   {
     path: '**',
     title: 'Página não encontrada · setups.ao',
-    loadComponent: () => import('./pages/nao-encontrado').then((m) => m.NaoEncontrado),
+    loadComponent: () =>
+      import('./pages/nao-encontrado/nao-encontrado').then((m) => m.NaoEncontrado),
   },
 ];

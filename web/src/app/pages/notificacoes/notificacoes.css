@@ -1,0 +1,36 @@
+li>a {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-2);
+  border-bottom: 1px solid var(--line-soft);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+li>a:hover {
+  background: var(--surface-sunken);
+}
+
+.nova {
+  background: var(--surface);
+}
+
+small {
+  display: block;
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.ponto {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+  background: var(--accent);
+  box-shadow: 0 0 0 1px var(--ink);
+  flex: none;
+}
+
+.rodape {
+  margin-top: var(--space-4);
+}
