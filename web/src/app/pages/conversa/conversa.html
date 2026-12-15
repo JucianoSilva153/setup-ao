@@ -1,0 +1,135 @@
+<h2 class="subtitulo">
+  Conversa nesta versão <span class="sa-caption">{{ store.nComentarios(v().id) }}</span>
+</h2>
+
+<form class="escrever" (ngSubmit)="enviar()">
+  <label class="so-leitor" for="novo-com">Escrever comentário</label>
+  <textarea id="novo-com" name="texto" class="campo" rows="2" maxlength="1000"
+    [placeholder]="meu() ? 'Conta algo sobre esta versão' : 'Pergunta algo a ' + primeiro()"
+    [(ngModel)]="texto"></textarea>
+  <div class="linha linha--quebra">
+    <label class="sobre"><span class="mudo">Sobre</span>
+      <select name="peca" [(ngModel)]="peca">
+        <option value="">o setup todo</option>
+        @for (i of v().items; track i.id; let n = $index) {
+        <option [value]="i.id">{{ num(n) }} {{ i.short }}</option>
+        }
+      </select></label>
+    <button class="sa-btn sa-btn--primary fim" [disabled]="!texto().trim()">Enviar</button>
+  </div>
+</form>
+
+@for (c of store.topo(v().id); track c.id) {
+<article class="fio" [id]="'c-' + c.id">
+  @if (c.deletedAt) {
+  <p class="mudo">Comentário removido.</p>
+  } @else {
+  <div class="quem">
+    <sa-avatar [user]="de(c)" [size]="28" /><a [routerLink]="['/perfil', de(c).handle]">&#64;{{ de(c).handle }}</a>
+    @if (c.userId === v().userId) {
+    <span class="selo">autor</span>
+    }
+    <span class="mudo pequeno">{{ ha(c.createdAt) }}
+      @if (sobre(c); as s) {
+      · sobre <span class="mono ref">{{ s }}</span>
+      }
+    </span>
+    @if (c.userId !== store.me()?.id) {
+    <button type="button" class="acao acao--icone" aria-label="Denunciar comentário" (click)="denunciar(c)">
+      <sa-icon name="denunciar" [size]="14" />
+    </button>
+    }
+  </div>
+  <p class="corpo">
+    @for (p of partes(c.body); track $index) {
+    <span [class.mencao]="p.m">{{ p.t }}</span>
+    }
+  </p>
+  <div class="acoes">
+    <button type="button" class="acao" [attr.aria-pressed]="gostei(c)" (click)="store.gostarComentario(c)">
+      Gosto
+      @if (gostos(c)) {
+      <span class="mono">{{ gostos(c) }}</span>
+      }
+    </button>
+    <button type="button" class="acao" (click)="responder(c)">Responder</button>
+    @if (c.userId !== store.me()?.id) {
+    <button type="button" class="acao" [attr.aria-pressed]="quero(c)" (click)="store.queroSaber(c)">
+      Também quero saber
+      <span class="mono">{{ c.baseFollowers + c.followers.length }}</span>
+    </button>
+    }
+    @if (c.userId === store.me()?.id) {
+    <button type="button" class="acao" (click)="apagar(c)">Apagar</button>
+    }
+  </div>
+  }
+  @for (r of store.respostas(c); track r.id) {
+  <div class="sa-answer resposta" [class.sa-answer--helpful]="r.id === c.helpfulReplyId" [id]="'c-' + r.id">
+    @if (r.deletedAt) {
+    <p class="mudo">Resposta removida.</p>
+    } @else {
+    <div class="cresce">
+      @if (r.id === c.helpfulReplyId) {
+      <span class="sa-answer__badge"><sa-icon name="util" [size]="12" />Resposta útil</span>
+      }
+      <div class="quem">
+        <sa-avatar [user]="de(r)" [size]="22" /><a [routerLink]="['/perfil', de(r).handle]">&#64;{{ de(r).handle }}</a>
+        @if (r.userId === v().userId) {
+        <span class="selo">autor</span>
+        }
+        <span class="mudo pequeno">{{ ha(r.createdAt) }}</span>
+        @if (r.userId !== store.me()?.id) {
+        <button type="button" class="acao acao--icone" aria-label="Denunciar resposta" (click)="denunciar(r)">
+          <sa-icon name="denunciar" [size]="14" />
+        </button>
+        }
+      </div>
+      <p class="corpo corpo--resposta">
+        @for (p of partes(r.body); track $index) {
+        <span [class.mencao]="p.m">{{ p.t }}</span>
+        }
+      </p>
+      <div class="acoes acoes--resposta">
+        <button type="button" class="acao" [attr.aria-pressed]="gostei(r)" (click)="store.gostarComentario(r)">
+          Gosto
+          @if (gostos(r)) {
+          <span class="mono">{{ gostos(r) }}</span>
+          }
+        </button>
+        @if (c.userId === store.me()?.id && r.userId !== store.me()?.id) {
+        <button type="button" class="acao" [attr.aria-pressed]="r.id === c.helpfulReplyId"
+          (click)="store.marcarUtil(c, r)">
+          {{ r.id === c.helpfulReplyId ? 'Desmarcar como útil' : 'Marcar como útil' }}
+        </button>
+        }
+        @if (r.userId === store.me()?.id) {
+        <button type="button" class="acao" (click)="apagar(r)">Apagar</button>
+        }
+      </div>
+    </div>
+    }
+  </div>
+  }
+  @if (aResponder() === c.id) {
+  <form class="escrever resposta" (ngSubmit)="enviarResposta(c)">
+    <label class="so-leitor" [for]="'r-' + c.id">Resposta a &#64;{{ de(c).handle }}</label>
+    <textarea [id]="'r-' + c.id" name="resposta" class="campo" rows="2" maxlength="1000"
+      [placeholder]="'Responder a @' + de(c).handle" [(ngModel)]="resposta"></textarea>
+    <div class="linha">
+      <button type="button" class="sa-btn sa-btn--ghost sa-btn--sm fim" (click)="aResponder.set(null)">
+        Cancelar
+      </button>
+      <button class="sa-btn sa-btn--primary sa-btn--sm" [disabled]="!resposta().trim()">
+        Responder
+      </button>
+    </div>
+  </form>
+  }
+</article>
+} @empty {
+<div class="sa-empty">
+  <h3>Ainda ninguém perguntou</h3>
+  <p>Pergunta pela loja, pelo preço ou por como aguenta as quebras de energia.</p>
+</div>
+}
