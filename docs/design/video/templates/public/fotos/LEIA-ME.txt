@@ -1,0 +1,1 @@
+Põe aqui as fotos dos setups (jpg/png) e refere-as no JSON com "foto": "nome.jpg".

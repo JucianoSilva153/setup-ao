@@ -1,0 +1,24 @@
+{
+  "tema": "claro",
+  "titulo": "Quanto custa este setup em Luanda?",
+  "autor": "edsonmateus",
+  "url": "setups.ao/u/edsonmateus",
+  "cambio": "Câmbio de 15/12/2026 · 1 USD = 912 Kz",
+  "pecas": [
+    {
+      "peca": "Monitor LG 27GP850",
+      "categoria": "Monitor",
+      "preco": 385000,
+      "proveniencia": "loja",
+      "origem": "Loja em Luanda",
+      "original": "USD 420"
+    },
+    {
+      "peca": "Secretária em umbila",
+      "categoria": "Secretária",
+      "preco": 210000,
+      "proveniencia": "local",
+      "origem": "Marceneiro em Viana"
+    }
+  ]
+}

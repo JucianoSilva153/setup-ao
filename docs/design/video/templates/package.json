@@ -1,0 +1,22 @@
+{
+  "name": "setups-ao-video",
+  "version": "1.0.0",
+  "description": "Kit de vídeo setups.ao: animações geradas a partir dos tokens",
+  "scripts": {
+    "estudio": "remotion studio src/index.ts",
+    "render": "node render.mjs",
+    "lottie": "node lottie/gerar-lottie.mjs"
+  },
+  "dependencies": {
+    "@remotion/cli": "^4.0.550",
+    "@types/qrcode": "^1.5.6",
+    "@types/react": "^19.3.4",
+    "geist": "^1.10.0",
+    "qrcode": "^1.5.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "^4.0.550",
+    "typescript": "^7.0.2"
+  },
+  "private": true
+}

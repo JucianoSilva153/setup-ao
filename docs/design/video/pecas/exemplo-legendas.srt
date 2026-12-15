@@ -1,0 +1,11 @@
+1
+00:00:00,000 --> 00:00:02,400
+Este setup custou 884 500 Kz
+
+2
+00:00:02,400 --> 00:00:04,800
+O monitor veio de uma loja em Luanda
+
+3
+00:00:04,800 --> 00:00:07,200
+e a secretária foi feita por um marceneiro local.

@@ -1,0 +1,24 @@
+{
+  "tema": "escuro",
+  "nome": "Edson Mateus",
+  "utilizador": "edsonmateus",
+  "cidade": "Luanda",
+  "total": 884500,
+  "pecas": [
+    {
+      "peca": "Monitor LG 27GP850",
+      "preco": 385000,
+      "proveniencia": "loja"
+    },
+    {
+      "peca": "Secretária em umbila",
+      "preco": 210000,
+      "proveniencia": "local"
+    },
+    {
+      "peca": "Cadeira ergonómica",
+      "preco": 95000,
+      "proveniencia": "segunda-mao"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "tema": "escuro",
+  "titulo": "Recibo do setup",
+  "autor": "edsonmateus",
+  "cambio": "Câmbio de 15/12/2026 · 1 USD = 912 Kz",
+  "linhas": [
+    {
+      "peca": "Monitor LG 27GP850",
+      "preco": 385000
+    },
+    {
+      "peca": "Secretária em umbila",
+      "preco": 210000
+    }
+  ]
+}
