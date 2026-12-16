@@ -6,6 +6,7 @@ import { CATEGORIAS, Categoria, Product } from '../../core/models';
 import { Store } from '../../core/store';
 import { Ui } from '../../core/ui';
 import { Sheet } from '../../shared/ui-parts';
+import { MODO_DEMO } from '../../core/demo';
 
 const POR_PAGINA = 5;
 
@@ -21,6 +22,7 @@ export class Admin {
   private readonly ui = inject(Ui);
   private readonly router = inject(Router);
   readonly sec = input<string>();
+  protected readonly demo = MODO_DEMO;
   protected readonly aba = computed(() =>
     ['catalogo', 'denuncias', 'registo'].includes(this.sec() ?? '') ? this.sec()! : 'pendentes',
   );

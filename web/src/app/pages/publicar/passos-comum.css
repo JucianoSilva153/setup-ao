@@ -1,0 +1,95 @@
+/*
+ * Estilos comuns aos passos de publicar. Carregados uma vez pela moldura (Publicar, sem
+ * encapsulamento) e limitados a `sa-publicar .conteudo`, em vez de repetidos em cada passo.
+ */
+sa-publicar .conteudo > :not(router-outlet) {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+sa-publicar .conteudo h1 {
+  font: 700 24px/28px var(--font-sans);
+  letter-spacing: -0.5px;
+}
+
+sa-publicar .conteudo .rodape {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 9;
+  display: flex;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4) calc(var(--space-2) + env(safe-area-inset-bottom));
+  background: var(--bg);
+  border-top: 1px solid var(--line);
+}
+
+sa-publicar .conteudo .rodape > .sa-btn {
+  flex: 1;
+}
+
+sa-publicar .conteudo small {
+  display: block;
+  font-size: 12px;
+  line-height: 16px;
+}
+
+sa-publicar .conteudo .chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+sa-publicar .conteudo fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+sa-publicar .conteudo .dois {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+sa-publicar .conteudo .lista li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 60px;
+  border-bottom: 1px solid var(--line-soft);
+  font-size: 14px;
+}
+
+sa-publicar .conteudo .conta {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  font-size: 13px;
+}
+
+sa-publicar .conteudo .conta + .conta {
+  border-top: 1px solid var(--line-soft);
+}
+
+sa-publicar .conteudo .conta.soma {
+  font-weight: 600;
+  font-size: 15px;
+  border-top-color: var(--ink);
+}
+
+@media (min-width: 900px) {
+  sa-publicar .conteudo .rodape {
+    position: static;
+    padding: 0;
+    border: 0;
+    justify-content: flex-end;
+  }
+
+  sa-publicar .conteudo .rodape > .sa-btn {
+    flex: none;
+  }
+}

@@ -1,0 +1,72 @@
+<div>
+  <h1>Rever</h1>
+  <p class="mudo">
+    Depois de publicada, a v{{ d().n }} fica no histórico. Para mudar algo, publicas outra versão.
+  </p>
+</div>
+@if (falta().length) {
+  <div class="sa-alert sa-alert--warning">
+    <div>
+      <b>Falta pouco para publicar</b>
+      <ul>
+        @for (f of falta(); track f.texto) {
+          <li>
+            <a class="elo" [routerLink]="['/publicar', f.rota]">{{ f.texto }}</a>
+          </li>
+        }
+      </ul>
+    </div>
+  </div>
+}
+<div class="painel">
+  <div class="conta">
+    <span>Título</span><b>{{ d().title || '—' }}</b>
+  </div>
+  @if (d().n > 1) {
+    <div class="conta">
+      <span>O que mudou</span><span>{{ d().change || '—' }}</span>
+    </div>
+  }
+  <div class="conta">
+    <span>Nicho e cidade</span
+    ><span>{{ d().nicho }}{{ d().location ? ', ' + d().location : '' }}</span>
+  </div>
+  <div class="conta">
+    <span>Fotos</span><span class="mono">{{ d().photos.length }}</span>
+  </div>
+  <div class="conta">
+    <span>Peças</span
+    ><span class="mono"
+      >{{ d().items.length }}
+      @if (dif(); as x) {
+        (−{{ x.saiu.length }} · +{{ x.entrou.length }})
+      }
+    </span>
+  </div>
+  <div class="conta soma">
+    <span>Total</span><span class="mono">{{ kz(total(d().items)) }}</span>
+  </div>
+  @if (dif(); as x) {
+    <div class="conta">
+      <span class="mudo">vs v{{ d().baseN }}</span
+      ><span class="mono">{{ delta(x.custo) }}</span>
+    </div>
+  }
+</div>
+<div class="sa-alert sa-alert--info">
+  <sa-icon name="escudo" [size]="16" /><span
+    >Toda a gente vai ver as fotos, as peças, os preços, as lojas e a cidade. A localização das
+    fotos é removida. Vê se não aparece a tua morada.</span
+  >
+</div>
+<div class="rodape">
+  <a class="sa-btn" routerLink="/publicar/previa">Pré-visualizar</a
+  ><button
+    type="button"
+    class="sa-btn sa-btn--primary"
+    [disabled]="!!falta().length || !!envios.aEnviar().length"
+    (click)="publicar()"
+  >
+    {{ envios.aEnviar().length ? 'À espera das fotos' : 'Publicar v' + d().n }}
+  </button>
+</div>

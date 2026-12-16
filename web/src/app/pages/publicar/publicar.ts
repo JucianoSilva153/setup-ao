@@ -1,4 +1,12 @@
-import { Component, DestroyRef, afterNextRender, computed, inject, signal } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  ViewEncapsulation,
+  afterNextRender,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { diferencas } from '../../core/diff';
 import { delta, haQuanto, kz, total, totalItem } from '../../core/format';
@@ -8,13 +16,17 @@ import { Icon } from '../../shared/icon';
 import { PrecisaSessao } from '../../shared/precisa-sessao';
 import { Sheet } from '../../shared/ui-parts';
 import { Envios } from './envios';
+import { RascunhoAtivo } from './rascunho-ativo';
 
 /** Moldura dos 4 passos: cabeçalho, passos e, no desktop, o recibo da versão nova ao vivo. */
 @Component({
   selector: 'sa-publicar',
   imports: [RouterLink, RouterLinkActive, RouterOutlet, Icon, PrecisaSessao, Sheet],
-  styleUrl: './publicar.css',
   templateUrl: 'publicar.html',
+  // Sem encapsulamento para os estilos comuns chegarem aos passos (dentro do router-outlet)
+  // sem os repetir em cada um. Todos os seletores começam por `sa-publicar`.
+  styleUrls: ['./publicar.css', './passos-comum.css'],
+  encapsulation: ViewEncapsulation.None,
 })
 export class Publicar {
   protected readonly store = inject(Store);
@@ -31,7 +43,7 @@ export class Publicar {
     { rota: 'detalhes', nome: 'Detalhes' },
     { rota: 'rever', nome: 'Rever' },
   ];
-  protected readonly d = this.store.rascunho;
+  protected readonly d = inject(RascunhoAtivo).d;
   protected readonly aApagar = signal(false);
   protected readonly atual = computed(() =>
     this.store.me() ? this.store.atual(this.store.me()!.id) : undefined,

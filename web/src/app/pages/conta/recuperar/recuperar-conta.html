@@ -1,20 +1,29 @@
 <div class="folha">
   <sa-logo />
-  <h1 class="titulo">Recuperar palavra-passe</h1>
+  <h1 class="t-title-1">Recuperar palavra-passe</h1>
   @if (enviado()) {
-  <div class="sa-alert sa-alert--success" role="status">
-    Se houver conta com {{ email() }}, enviámos um link que vale 1 hora. (Simulado: nenhum email
-    foi enviado.)
-  </div>
-  } @else {
-  <form class="pilha" (ngSubmit)="enviar()" novalidate>
-    <div>
-      <label class="rotulo" for="r">Email da conta</label><input id="r" name="email" type="email" class="campo"
-        autocomplete="email" [(ngModel)]="email" [attr.aria-invalid]="!!erro() || null" aria-describedby="er" />
-      <p id="er" class="erro">{{ erro() }}</p>
+    <div class="sa-alert sa-alert--success" role="status">
+      Se houver conta com {{ email() }}, enviámos um link que vale 1 hora. (Simulado: nenhum email
+      foi enviado.)
     </div>
-    <button class="sa-btn sa-btn--primary">Enviar link</button>
-  </form>
+  } @else {
+    <form class="pilha" (ngSubmit)="enviar()" novalidate>
+      <div>
+        <label class="sa-field__label" for="r">Email da conta</label
+        ><input
+          id="r"
+          name="email"
+          type="email"
+          class="campo"
+          autocomplete="email"
+          [(ngModel)]="email"
+          [attr.aria-invalid]="!!erro() || null"
+          aria-describedby="er"
+        />
+        <p id="er" class="erro">{{ erro() }}</p>
+      </div>
+      <button class="sa-btn sa-btn--primary">Enviar link</button>
+    </form>
   }
   <p><a class="elo" routerLink="/entrar">Voltar a entrar</a></p>
 </div>

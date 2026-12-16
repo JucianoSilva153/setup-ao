@@ -12,7 +12,7 @@
   gap: var(--space-5);
 }
 
-.folha>sa-logo {
+.folha > sa-logo {
   margin-bottom: var(--space-6);
 }
 
@@ -52,7 +52,7 @@
   align-items: center;
 }
 
-.prefixo>span {
+.prefixo > span {
   flex: none;
   margin-right: var(--space-2);
 }

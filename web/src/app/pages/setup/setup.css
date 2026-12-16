@@ -114,11 +114,12 @@ h3 {
   inset: -8px 0;
 }
 
+/* Perto da borda direita, o pino abre para a esquerda para não sair da foto. */
 .pino--esq {
-  transform: translateX(-50%);
+  transform: translateX(-100%);
 }
 
-.pino>.mono:first-child {
+.pino > .mono:first-child {
   display: grid;
   place-items: center;
   width: 20px;
@@ -178,9 +179,10 @@ h3 {
   padding-top: var(--space-3);
 }
 
-.numeros>div {
+/* No HTML o <dt> vem primeiro (leitores de ecrã); à vista, o número fica por cima. */
+.numeros > div {
   display: flex;
-  flex-direction: column;
+  flex-direction: column-reverse;
 }
 
 .numeros dd {
@@ -195,7 +197,7 @@ h3 {
   color: var(--ink-muted);
 }
 
-.mini+.mini {
+.mini + .mini {
   margin-left: -8px;
 }
 
@@ -350,7 +352,7 @@ h3 {
   outline-offset: -2px;
 }
 
-.peca__linha>.mono:first-child {
+.peca__linha > .mono:first-child {
   font-size: 11px;
   width: 20px;
 }
@@ -455,7 +457,7 @@ td .sa-version {
   margin-left: var(--space-2);
 }
 
-.recibo__total>.mono {
+.recibo__total > .mono {
   font-size: 16px;
   font-weight: 500;
   white-space: nowrap;
@@ -506,14 +508,6 @@ td .sa-version {
   line-height: 14px;
 }
 
-.ligado sa-icon {
-  fill: currentColor;
-}
-
-:host ::ng-deep .ligado svg {
-  fill: currentColor;
-}
-
 .fixas {
   position: fixed;
   inset: auto 0 0;
@@ -530,7 +524,7 @@ td .sa-version {
   flex-direction: column;
 }
 
-.menu>* {
+.menu > * {
   min-height: 48px;
   display: flex;
   align-items: center;

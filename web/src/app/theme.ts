@@ -15,11 +15,15 @@ export class ThemeService {
     try {
       if (t) localStorage.setItem('sa-tema', t);
       else localStorage.removeItem('sa-tema');
-    } catch { /* armazenamento indisponível */ }
+    } catch {
+      /* armazenamento indisponível */
+    }
   }
 
   alternar(): void {
-    const atual = document.documentElement.dataset['theme'] ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    const atual =
+      document.documentElement.dataset['theme'] ??
+      (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
     this.definir(atual === 'dark' ? 'light' : 'dark');
   }
 }

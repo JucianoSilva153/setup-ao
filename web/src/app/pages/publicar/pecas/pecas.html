@@ -1,0 +1,69 @@
+<div>
+  <h1>Peças</h1>
+  <p class="mudo">Junta o que entrou e tira o que saiu.</p>
+</div>
+@if (dif(); as x) {
+  <div class="painel derivado">
+    <span>Derivado da v{{ d().baseN }} · {{ plural(x.base.items.length, 'peça', 'peças') }}</span
+    ><span class="mono">{{ kz(total(x.base.items)) }} → {{ kz(total(d().items)) }}</span
+    ><span class="mono fim">−{{ x.saiu.length }} · +{{ x.entrou.length }}</span>
+  </div>
+}
+<ul class="lista">
+  @for (i of d().items; track i.id) {
+    <li>
+      <span class="cresce"
+        >{{ store.nome(i) }}
+        @if (nova(i)) {
+          <span class="sa-version sa-version--new">nova</span>
+        }
+        <small class="mudo"
+          >{{ i.category }} · {{ i.acquisition.origin
+          }}{{ i.pin ? ' · marcada na foto' : '' }}</small
+        ></span
+      ><span class="mono pequeno">{{ kz(totalItem(i)) }}</span>
+      <a
+        class="sa-icon-btn sa-icon-btn--ghost"
+        [routerLink]="['/publicar/pecas', i.id]"
+        [attr.aria-label]="'Editar ' + store.nome(i)"
+        ><sa-icon name="editar" [size]="16"
+      /></a>
+      <button
+        type="button"
+        class="sa-icon-btn sa-icon-btn--ghost"
+        [attr.aria-label]="'Tirar ' + store.nome(i)"
+        (click)="tirar(i)"
+      >
+        <sa-icon name="apagar" [size]="16" />
+      </button>
+    </li>
+  } @empty {
+    <li class="sa-empty">
+      <h3>Ainda não há peças</h3>
+      <p>Começa pela peça principal: o computador ou o monitor.</p>
+    </li>
+  }
+</ul>
+@if (dif()?.saiu?.length) {
+  <section>
+    <h2 class="t-title-3">Saíram nesta versão</h2>
+    <ul class="lista">
+      @for (i of dif()!.saiu; track i.id) {
+        <li class="mudo">
+          <s class="cresce">{{ store.nome(i) }}</s><button
+            type="button"
+            class="sa-btn sa-btn--sm"
+            (click)="store.guardarPeca(i)"
+          >
+            Repor
+          </button>
+        </li>
+      }
+    </ul>
+  </section>
+}
+<div class="rodape">
+  <a class="sa-btn" routerLink="/publicar/pecas/nova"
+    ><sa-icon name="publicar" [size]="16" />Adicionar peça</a
+  ><a class="sa-btn sa-btn--primary" routerLink="/publicar/detalhes">Continuar</a>
+</div>

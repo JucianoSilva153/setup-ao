@@ -1,12 +1,19 @@
 import { Routes } from '@angular/router';
+import { Detalhes } from './detalhes/detalhes';
 import { Envios } from './envios';
-import { Peca } from './peca';
+import { Fotos } from './fotos/fotos';
+import { Peca } from './peca/peca';
+import { Pecas } from './pecas/pecas';
+import { Previa } from './previa/previa';
 import { Publicar } from './publicar';
-import { Detalhes, Fotos, Pecas, Previa, Rever } from './passos/passos';
+import { RascunhoAtivo } from './rascunho-ativo';
+import { Rever } from './rever/rever';
 
 export const rotas: Routes = [
   {
-    path: '', component: Publicar, providers: [Envios],
+    path: '',
+    component: Publicar,
+    providers: [Envios, RascunhoAtivo],
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'fotos' },
       { path: 'fotos', component: Fotos },

@@ -1,0 +1,77 @@
+<h1>Detalhes</h1>
+<div>
+  <label class="sa-field__label" for="t">Título</label
+  ><input
+    id="t"
+    class="campo"
+    maxlength="80"
+    placeholder="Ex.: Home office que aguenta a quebra de luz"
+    [ngModel]="d().title"
+    (ngModelChange)="por({ title: $event })"
+  />
+</div>
+@if (d().n > 1) {
+  <div>
+    <label class="sa-field__label" for="c">O que mudou nesta versão</label
+    ><input
+      id="c"
+      class="campo"
+      maxlength="60"
+      placeholder="Ex.: Monitor maior, cadeira nova"
+      [ngModel]="d().change"
+      (ngModelChange)="por({ change: $event })"
+    />
+  </div>
+}
+<div>
+  <label class="sa-field__label" for="ds">Descrição (opcional)</label
+  ><textarea
+    id="ds"
+    class="campo"
+    rows="4"
+    maxlength="600"
+    placeholder="Para que usas o setup e o que aprendeste ao montá-lo"
+    [ngModel]="d().description"
+    (ngModelChange)="por({ description: $event })"
+  ></textarea>
+</div>
+<fieldset>
+  <legend class="sa-field__label">Nicho</legend>
+  <div class="chips">
+    @for (n of nichos; track n) {
+      <button
+        type="button"
+        class="sa-chip"
+        [attr.aria-pressed]="d().nicho === n"
+        (click)="por({ nicho: n })"
+      >
+        {{ n }}
+      </button>
+    }
+  </div>
+</fieldset>
+<div>
+  <label class="sa-field__label" for="l">Cidade (opcional)</label
+  ><input
+    id="l"
+    class="campo"
+    maxlength="40"
+    placeholder="Ex.: Luanda"
+    [ngModel]="d().location"
+    (ngModelChange)="por({ location: $event })"
+  />
+  <p class="mudo pequeno">Fica pública. Nunca ponhas a morada.</p>
+</div>
+<div>
+  <label class="sa-field__label" for="g">Etiquetas (opcional)</label
+  ><input
+    id="g"
+    class="campo"
+    placeholder="Separa com vírgulas: minimalista, dois monitores"
+    [value]="d().tags.join(', ')"
+    (change)="etiquetas($event)"
+  />
+</div>
+<div class="rodape">
+  <a class="sa-btn sa-btn--primary" routerLink="/publicar/rever">Continuar para rever</a>
+</div>

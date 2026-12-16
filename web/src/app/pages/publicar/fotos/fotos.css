@@ -1,0 +1,62 @@
+.fotos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.foto {
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius-md);
+}
+
+.caixa {
+  position: relative;
+}
+
+.capa {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-2);
+}
+
+.barrinha {
+  position: absolute;
+  inset: auto var(--space-2) 52px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--surface-chip);
+  overflow: hidden;
+}
+
+.barrinha span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+
+.juntar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 132px;
+  padding: var(--space-4);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  text-align: center;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.juntar:hover,
+.juntar:focus-within {
+  border-color: var(--ink);
+}
+
+@media (min-width: 900px) {
+  .fotos {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

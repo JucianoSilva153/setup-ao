@@ -31,9 +31,12 @@ describe('Store (dados mockados)', () => {
   });
 
   it('fundir produtos nunca altera preços nem aquisições', () => {
-    const aquisicoes = () => JSON.stringify(store.recentes().map((v) => v.items.map((i) => i.acquisition)));
+    const aquisicoes = () =>
+      JSON.stringify(store.recentes().map((v) => v.items.map((i) => i.acquisition)));
     const antes = aquisicoes();
-    const dup = store.products().find((p) => p.status === 'pendente' && store.itensDoProduto(p.id))!;
+    const dup = store
+      .products()
+      .find((p) => p.status === 'pendente' && store.itensDoProduto(p.id))!;
     const destino = store.products().find((p) => p.status === 'confirmado')!;
     store.fundirProdutos(dup, destino);
     expect(store.itensDoProduto(dup.id)).toBe(0);
@@ -44,10 +47,14 @@ describe('Store (dados mockados)', () => {
     const p = store.perguntas().find((x) => x.comment.id === 'q3')!;
     store.entrarComo('mira');
     store.marcarUtil(p.comment, p.respostas[0]);
-    expect(store.perguntas().find((x) => x.comment.id === 'q3')!.comment.helpfulReplyId).toBeUndefined();
+    expect(
+      store.perguntas().find((x) => x.comment.id === 'q3')!.comment.helpfulReplyId,
+    ).toBeUndefined();
     store.entrarComo('joao.s');
     store.marcarUtil(p.comment, p.respostas[0]);
-    expect(store.perguntas().find((x) => x.comment.id === 'q3')!.comment.helpfulReplyId).toBe('q3r1');
+    expect(store.perguntas().find((x) => x.comment.id === 'q3')!.comment.helpfulReplyId).toBe(
+      'q3r1',
+    );
   });
 
   it('o setup de exemplo soma 842.500 Kz', () => {

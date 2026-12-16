@@ -1,10 +1,9 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { plural } from '../../core/format';
 import { SetupVersion } from '../../core/models';
 import { Store } from '../../core/store';
-import { Ui } from '../../core/ui';
 import { Icon } from '../../shared/icon';
 import { PrecisaSessao } from '../../shared/precisa-sessao';
 import { SetupCard } from '../../shared/setup-card';

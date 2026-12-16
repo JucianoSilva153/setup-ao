@@ -1,4 +1,12 @@
-import { Component, computed, inject, input, signal } from '@angular/core';
+import {
+  Component,
+  Injector,
+  afterNextRender,
+  computed,
+  inject,
+  input,
+  signal,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { haQuanto, plural } from '../../core/format';
@@ -25,6 +33,7 @@ function partes(body: string): { t: string; m: boolean }[] {
 export class Conversa {
   protected readonly store = inject(Store);
   private readonly ui = inject(Ui);
+  private readonly injector = inject(Injector);
   readonly v = input.required<SetupVersion>();
   readonly autor = input.required<User>();
   protected readonly ha = haQuanto;
@@ -67,7 +76,9 @@ export class Conversa {
     if (!this.store.exigeSessao('Entra para responder.')) return;
     this.resposta.set('');
     this.aResponder.set(c.id);
-    setTimeout(() => document.getElementById(`r-${c.id}`)?.focus());
+    afterNextRender(() => document.getElementById(`r-${c.id}`)?.focus(), {
+      injector: this.injector,
+    });
   }
   protected enviarResposta(c: Comment): void {
     const t = this.resposta().trim();

@@ -5,8 +5,15 @@ import { Router, RouterLink } from '@angular/router';
 @Component({
   selector: 'sa-precisa-sessao',
   imports: [RouterLink],
-  template: `<div class="sa-empty"><h3>{{ titulo() }}</h3><p>{{ texto() }}</p>
-    <div class="linha"><a class="sa-btn sa-btn--primary" routerLink="/entrar" [queryParams]="{ voltar: router.url }">Entrar</a><a class="sa-btn" routerLink="/criar-conta">Criar conta</a></div></div>`,
+  template: `<div class="sa-empty">
+    <h3>{{ titulo() }}</h3>
+    <p>{{ texto() }}</p>
+    <div class="linha">
+      <a class="sa-btn sa-btn--primary" routerLink="/entrar" [queryParams]="{ voltar: router.url }"
+        >Entrar</a
+      ><a class="sa-btn" routerLink="/criar-conta">Criar conta</a>
+    </div>
+  </div>`,
 })
 export class PrecisaSessao {
   protected readonly router = inject(Router);

@@ -1,0 +1,308 @@
+<div class="linha">
+  <a class="sa-icon-btn" routerLink="/publicar/pecas" aria-label="Voltar às peças"
+    ><sa-icon name="voltar"
+  /></a>
+  <h1>{{ id() === 'nova' ? 'Adicionar peça' : 'Editar peça' }}</h1>
+</div>
+
+@if (recuperada()) {
+  <div class="sa-alert sa-alert--info" role="status">
+    <span
+      >Recuperámos o que estavas a escrever.
+      <button type="button" class="elo" (click)="descartar()">Começar de novo</button></span
+    >
+  </div>
+}
+
+<fieldset>
+  <legend class="sa-field__label">Categoria</legend>
+  <div class="chips">
+    @for (c of categorias; track c) {
+      <button
+        type="button"
+        class="sa-chip"
+        [attr.aria-pressed]="f().categoria === c"
+        (click)="por({ categoria: c })"
+      >
+        {{ c }}
+      </button>
+    }
+  </div>
+</fieldset>
+
+<div>
+  <label class="sa-field__label" for="nome">Que peça é?</label>
+  <input
+    id="nome"
+    class="campo"
+    maxlength="100"
+    autocomplete="off"
+    placeholder="Marca e modelo"
+    [ngModel]="f().nome"
+    (ngModelChange)="por({ nome: $event, produtoId: undefined }); criar.set(false)"
+    [attr.aria-invalid]="!!erro('nome') || null"
+    aria-describedby="e-nome"
+  />
+  <p id="e-nome" class="erro">{{ erro('nome') }}</p>
+  @if (!f().produtoId && !criar() && f().nome.trim().length > 1) {
+    <ul class="sug" aria-label="Sugestões do catálogo">
+      @for (p of sugestoes(); track p.id) {
+        <li>
+          <button type="button" (click)="escolher(p)">
+            {{ p.name }}<small class="mudo">{{ sobre(p.id) }}</small>
+          </button>
+        </li>
+      }
+      <li>
+        <button type="button" (click)="criar.set(true)">
+          Criar «{{ f().nome.trim() }}»<small class="mudo"
+            >Fica por confirmar pela equipa, mas já aparece no teu setup</small
+          >
+        </button>
+      </li>
+    </ul>
+  }
+  @if (criar()) {
+    <p class="mudo pequeno">Produto novo. A equipa confirma ou junta a um igual que já exista.</p>
+  }
+</div>
+
+@if (comunidade(); as c) {
+  <section class="painel">
+    <h2 class="t-title-3">O que a comunidade sabe</h2>
+    <p>
+      {{
+        c.setups
+          ? 'Está em ' + plural(c.setups, 'setup', 'setups') + '.'
+          : 'Ainda não está em nenhum setup.'
+      }}
+      @if (c.max) {
+        Custou de <span class="mono">{{ kz(c.min) }}</span> a
+        <span class="mono">{{ kz(c.max) }}</span>, com importação.
+      }
+    </p>
+    @if (c.donos.length) {
+      <p class="mudo pequeno">
+        Quem tem:
+        @for (u of c.donos.slice(0, 3); track u.id) {
+          &#64;{{ u.handle }}{{ $last ? '' : ', ' }}
+        }
+      </p>
+    }
+  </section>
+}
+
+@if (fotos().length) {
+  <section>
+    <div class="linha">
+      <h2 class="sa-field__label cresce">Marca na foto (opcional)</h2>
+      @if (f().pin) {
+        <button type="button" class="elo" (click)="por({ pin: undefined })">Tirar marca</button>
+      }
+    </div>
+    @if (fotos().length > 1) {
+      <div class="chips fotos-n">
+        @for (x of fotos(); track x.id; let i = $index) {
+          <button
+            type="button"
+            class="sa-chip"
+            [attr.aria-pressed]="foto()?.id === x.id"
+            (click)="fotoId.set(x.id)"
+          >
+            Foto {{ i + 1 }}
+          </button>
+        }
+      </div>
+    }
+    <button
+      type="button"
+      class="palco"
+      aria-label="Foto: toca onde está a peça, ou usa as setas do teclado"
+      (click)="marcar($event)"
+      (keydown)="mover($event)"
+    >
+      <sa-photo [photo]="foto()" [tom]="store.me()?.id ?? ''" alt="" />
+      @if (f().pin; as p) {
+        @if (p.photoId === foto()?.id) {
+          <span class="ponto" [style.left.%]="p.x" [style.top.%]="p.y"></span>
+        }
+      }
+    </button>
+    <p class="mudo pequeno">Toca na foto onde está a peça. Com o teclado, usa as setas.</p>
+  </section>
+}
+
+<fieldset>
+  <legend class="sa-field__label">De onde veio?</legend>
+  <div class="chips">
+    @for (o of origens; track o) {
+      <button
+        type="button"
+        class="sa-chip"
+        [attr.aria-pressed]="f().origem === o"
+        (click)="origem(o)"
+      >
+        {{ o }}
+      </button>
+    }
+  </div>
+</fieldset>
+
+@if (f().origem !== 'Presente') {
+  <div>
+    <label class="sa-field__label" for="loja">Loja ou vendedor (opcional)</label
+    ><input
+      id="loja"
+      class="campo"
+      list="lojas"
+      maxlength="60"
+      [ngModel]="f().loja"
+      (ngModelChange)="por({ loja: $event })"
+    />
+    <datalist id="lojas">
+      @for (s of store.stores(); track s.id) {
+        <option [value]="s.name"></option>
+      }
+    </datalist>
+    @if (store.citacoesLoja(f().loja); as n) {
+      <p class="mudo pequeno">Citada em {{ plural(n, 'setup', 'setups') }}</p>
+    }
+  </div>
+}
+<div class="dois">
+  <div>
+    <label class="sa-field__label" for="data">Quando</label
+    ><input
+      id="data"
+      type="month"
+      class="campo"
+      placeholder="AAAA-MM"
+      [max]="hoje"
+      [ngModel]="f().data"
+      (ngModelChange)="por({ data: $event })"
+      [attr.aria-invalid]="!!erro('data') || null"
+    />
+    <p class="erro">{{ erro('data') }}</p>
+  </div>
+  <div>
+    <label class="sa-field__label" for="estado">Estado</label
+    ><select
+      id="estado"
+      class="campo"
+      [ngModel]="f().estado"
+      (ngModelChange)="por({ estado: $event })"
+    >
+      @for (e of estados; track e) {
+        <option [value]="e">{{ e }}</option>
+      }
+    </select>
+  </div>
+</div>
+
+<section class="pilha">
+  <fieldset>
+    <legend class="sa-field__label">Pagaste em</legend>
+    <div class="chips">
+      @for (m of moedas; track m.v) {
+        <button
+          type="button"
+          class="sa-chip"
+          [attr.aria-pressed]="f().moeda === m.v"
+          (click)="por({ moeda: m.v, cambio: txt(cambioDe[m.v]) })"
+        >
+          {{ m.nome }}
+        </button>
+      }
+    </div>
+  </fieldset>
+  <div class="dois">
+    <div>
+      <label class="sa-field__label" for="preco">Preço ({{ simbolo() }})</label
+      ><input
+        id="preco"
+        class="campo mono"
+        inputmode="decimal"
+        [ngModel]="f().preco"
+        (ngModelChange)="por({ preco: $event })"
+        [attr.aria-invalid]="!!erro('preco') || null"
+        aria-describedby="e-preco"
+      />
+      <p id="e-preco" class="erro">{{ erro('preco') }}</p>
+    </div>
+    @if (f().moeda !== 'AOA') {
+      <div>
+        <label class="sa-field__label" for="cambio">Câmbio (Kz por {{ f().moeda }})</label
+        ><input
+          id="cambio"
+          class="campo mono"
+          inputmode="decimal"
+          [ngModel]="f().cambio"
+          (ngModelChange)="por({ cambio: $event })"
+          [attr.aria-invalid]="!!erro('cambio') || null"
+        />
+        <p class="erro">{{ erro('cambio') }}</p>
+        <p class="mudo pequeno">Valor de exemplo. Muda para o câmbio que pagaste.</p>
+      </div>
+    }
+  </div>
+  <label class="marca"
+    ><input
+      type="checkbox"
+      [checked]="f().importacao"
+      (change)="por({ importacao: !f().importacao })"
+    />Teve custos de importação</label
+  >
+  @if (f().importacao) {
+    <div class="dois">
+      <div>
+        <label class="sa-field__label" for="frete">Frete (Kz)</label
+        ><input
+          id="frete"
+          class="campo mono"
+          inputmode="decimal"
+          [ngModel]="f().frete"
+          (ngModelChange)="por({ frete: $event })"
+        />
+      </div>
+      <div>
+        <label class="sa-field__label" for="taxas">Taxas e alfândega (Kz)</label
+        ><input
+          id="taxas"
+          class="campo mono"
+          inputmode="decimal"
+          [ngModel]="f().taxas"
+          (ngModelChange)="por({ taxas: $event })"
+        />
+      </div>
+    </div>
+  }
+</section>
+
+<div class="painel">
+  @if (f().moeda !== 'AOA') {
+    <div class="conta">
+      <span>{{ txt(contas().valor) || 0 }} {{ f().moeda }} × {{ txt(contas().cambio) || 0 }}</span
+      ><span class="mono">{{ kz(contas().aoa) }}</span>
+    </div>
+  }
+  @if (f().importacao) {
+    <div class="conta">
+      <span>Importação</span><span class="mono">{{ kz(contas().frete + contas().taxas) }}</span>
+    </div>
+  }
+  <div class="conta soma">
+    <span>Total desta peça</span><span class="sa-price">{{ kz(contas().total) }}</span>
+  </div>
+  <p class="mudo pequeno">
+    Guardamos o preço original e o câmbio, por isso o valor não muda quando o kwanza mexer.
+  </p>
+</div>
+
+<div class="rodape">
+  @if (id() === 'nova') {
+    <button type="button" class="sa-btn" (click)="guardar(true)">+ Outra</button>
+  }
+  <button type="button" class="sa-btn sa-btn--primary" (click)="guardar(false)">
+    {{ id() === 'nova' ? 'Adicionar ao recibo' : 'Guardar peça' }}
+  </button>
+</div>

@@ -1,7 +1,9 @@
 import { Item } from './models';
 
 export function milhares(n: number): string {
-  const s = Math.round(Math.abs(n)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  const s = Math.round(Math.abs(n))
+    .toString()
+    .replace(/\B(?=(\d{3})+(?!\d))/g, '.');
   return n < 0 ? `−${s}` : s;
 }
 /** Valor na moeda original, com cêntimos quando os há: 1.250,50. */
@@ -51,16 +53,20 @@ export function haQuanto(iso: string): string {
   return mesAno(iso);
 }
 
-export const plural = (n: number, um: string, muitos: string) => `${milhares(n)} ${n === 1 ? um : muitos}`;
+export const plural = (n: number, um: string, muitos: string) =>
+  `${milhares(n)} ${n === 1 ? um : muitos}`;
 
-export const totalItem = (i: Item) => i.acquisition.priceAoa + i.acquisition.freight + i.acquisition.taxes;
+export const totalItem = (i: Item) =>
+  i.acquisition.priceAoa + i.acquisition.freight + i.acquisition.taxes;
 export const total = (items: readonly Item[]) => items.reduce((s, i) => s + totalItem(i), 0);
 
 export const semAcentos = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
 function trigramas(s: string): Set<string> {
   const out = new Set<string>();
-  for (const w of semAcentos(s).split(/[^a-z0-9]+/).filter(Boolean)) {
+  for (const w of semAcentos(s)
+    .split(/[^a-z0-9]+/)
+    .filter(Boolean)) {
     const p = `  ${w} `;
     for (let i = 0; i < p.length - 2; i++) out.add(p.slice(i, i + 3));
   }

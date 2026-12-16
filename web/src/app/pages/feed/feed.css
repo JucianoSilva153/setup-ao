@@ -78,7 +78,13 @@
 .duplo {
   position: relative;
   height: 28px;
-  background: linear-gradient(to right, var(--line) var(--a), var(--ink) var(--a) var(--b), var(--line) var(--b)) center / 100% 2px no-repeat;
+  background: linear-gradient(
+      to right,
+      var(--line) var(--a),
+      var(--ink) var(--a) var(--b),
+      var(--line) var(--b)
+    )
+    center / 100% 2px no-repeat;
 }
 
 .duplo input {
@@ -236,7 +242,7 @@
   font-weight: 500;
 }
 
-.aberta+.aberta {
+.aberta + .aberta {
   border-top: 1px solid var(--line-soft);
 }
 
@@ -296,4 +302,8 @@
     flex-direction: column;
     gap: var(--space-4);
   }
+}
+
+.vazio-seguir {
+  padding: var(--space-4);
 }

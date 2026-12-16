@@ -9,6 +9,20 @@
   <header class="topo" [class.so-desktop]="barra() === 'nenhuma'">
     <div class="topo__dentro">
       <sa-logo />
+      <!-- No feed, o menu está na coluna da esquerda; nas outras telas fica aqui. -->
+      @if (!naInicio()) {
+        <nav class="menu-topo so-desktop" aria-label="Navegação principal">
+          <a
+            routerLink="/"
+            ariaCurrentWhenActive="page"
+            routerLinkActive
+            [routerLinkActiveOptions]="{ exact: true }"
+            >Início</a
+          >
+          <a routerLink="/perguntas" routerLinkActive ariaCurrentWhenActive="page">Perguntas</a>
+          <a routerLink="/colecoes" routerLinkActive ariaCurrentWhenActive="page">Coleções</a>
+        </nav>
+      }
       <form class="pesquisa so-desktop" role="search" (submit)="pesquisar($event)">
         <label class="sa-field__control">
           <sa-icon name="pesquisar" [size]="16" />

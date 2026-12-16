@@ -214,6 +214,27 @@ export interface AuditEntry {
   createdAt: string;
 }
 
+/** Formulário de peça a meio, guardado no rascunho a cada alteração para não se perder. */
+export interface PecaEmCurso {
+  /** Segmento da rota onde estava: 'nova' ou o id da peça a editar. */
+  rota: string;
+  id: string;
+  nome: string;
+  produtoId?: string;
+  categoria: Categoria;
+  origem: Origem;
+  loja: string;
+  data: string;
+  estado: string;
+  moeda: Moeda;
+  preco: string;
+  cambio: string;
+  importacao: boolean;
+  frete: string;
+  taxas: string;
+  pin?: Pin;
+}
+
 export interface Draft {
   n: number;
   baseN?: number;
@@ -227,6 +248,7 @@ export interface Draft {
   items: Item[];
   photos: Photo[];
   savedAt: string;
+  pecaEmCurso?: PecaEmCurso;
 }
 
 export interface State {

@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { Store } from '../../../core/store';
 import { Logo } from '../../../shared/ui-parts';
+import { MODO_DEMO } from '../../../core/demo';
 import { EMAIL } from '../conta';
 
 @Component({
@@ -15,6 +16,7 @@ export class Entrar {
   private readonly store = inject(Store);
   private readonly router = inject(Router);
   readonly voltar = input<string>();
+  protected readonly demo = MODO_DEMO;
   protected readonly email = signal('');
   protected readonly pass = signal('');
   protected readonly erroEmail = signal('');

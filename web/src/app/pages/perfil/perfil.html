@@ -1,105 +1,122 @@
 @if (u(); as u) {
-<div class="pagina perfil">
-  <header>
-    <sa-avatar [user]="u" [size]="72" />
-    <div class="cresce">
-      <h1 class="titulo">{{ u.name }}</h1>
-      <p class="mono mudo pequeno">
-        &#64;{{ u.handle }}
-        @if (u.location) {
-        · {{ u.location }}
-        }
-      </p>
-    </div>
-    <div class="linha botoes">
-      @if (meu()) {
-      <a class="sa-btn" routerLink="/definicoes"><sa-icon name="definicoes" [size]="16" />Editar perfil</a>
-      } @else {
-      <sa-follow [user]="u" [sm]="false" /><button type="button" class="sa-icon-btn" aria-label="Denunciar utilizador"
-        (click)="denunciar()">
-        <sa-icon name="denunciar" />
-      </button>
-      }
-    </div>
-  </header>
-  @if (u.bio) {
-  <p class="bio">{{ u.bio }}</p>
-  }
-  <dl class="numeros">
-    <div>
-      <dd class="mono">{{ milhares(store.seguidores(u.id)) }}</dd>
-      <dt>seguidores</dt>
-    </div>
-    <div>
-      <dd class="mono">{{ versoes().length }}</dd>
-      <dt>{{ versoes().length === 1 ? 'versão' : 'versões' }}</dt>
-    </div>
-    <div>
-      <dd class="mono">{{ store.respostasUteis(u.id) }}</dd>
-      <dt>respostas úteis</dt>
-    </div>
-  </dl>
-
-  @if (meu()) {
-  @if (store.rascunho(); as r) {
-  <a class="painel linha rasc" routerLink="/publicar"><span class="cresce"><b>Rascunho da v{{ r.n }}</b><br /><span
-        class="mudo pequeno">guardado {{ ha(r.savedAt) }}, {{ r.items.length }} peças</span></span><span
-      class="sa-btn sa-btn--sm">Continuar</span></a>
-  }
-  <nav class="atalhos" aria-label="A tua conta">
-    <a routerLink="/colecoes"><sa-icon name="colecoes" />Coleções</a><a routerLink="/perguntas"><sa-icon
-        name="comentar" />Perguntas</a><a routerLink="/definicoes"><sa-icon name="definicoes" />Definições</a>
-    @if (u.role === 'admin') {
-    <a routerLink="/admin"><sa-icon name="escudo" />Administração</a>
-    }
-  </nav>
-  }
-
-  <div class="corpo">
-    <section>
-      <h2 class="subtitulo">O setup</h2>
-      @if (versoes().at(-1); as v) {
-      <sa-setup-card [v]="v" />
-      } @else {
-      <div class="sa-empty">
-        <h3>{{ meu() ? 'Publica o teu setup' : 'Ainda não publicou' }}</h3>
-        <p>
-          {{
-          meu()
-          ? 'Uma foto e as peças principais chegam para começar.'
-          : 'Segue para saberes quando publicar.'
-          }}
+  <div class="pagina perfil">
+    <header>
+      <sa-avatar [user]="u" [size]="72" />
+      <div class="cresce">
+        <h1 class="t-title-1">{{ u.name }}</h1>
+        <p class="mono mudo pequeno">
+          &#64;{{ u.handle }}
+          @if (u.location) {
+            · {{ u.location }}
+          }
         </p>
+      </div>
+      <div class="linha botoes">
         @if (meu()) {
-        <a class="sa-btn sa-btn--primary" routerLink="/publicar">Publicar setup</a>
+          <a class="sa-btn" routerLink="/definicoes"
+            ><sa-icon name="definicoes" [size]="16" />Editar perfil</a
+          >
+        } @else {
+          <sa-follow [user]="u" [sm]="false" /><button
+            type="button"
+            class="sa-icon-btn"
+            aria-label="Denunciar utilizador"
+            (click)="denunciar()"
+          >
+            <sa-icon name="denunciar" />
+          </button>
         }
       </div>
-      }
-    </section>
-    @if (versoes().length) {
-    <section>
-      <h2 class="subtitulo">Versões</h2>
-      <ol>
-        @for (v of versoes().slice().reverse(); track v.id) {
-        <li>
-          <a [routerLink]="['/', u.handle, 'v' + v.n]"><span class="sa-version" [class.sa-version--new]="$first">v{{ v.n
-              }}</span><span class="cresce">{{ v.change }}<small class="mudo">{{ mesAno(v.createdAt)
-                }}</small></span><span class="mono pequeno">{{ kz(total(v.items)) }}</span></a>
-        </li>
-        }
-      </ol>
-      @if (meu()) {
-      <a class="sa-btn sa-btn--primary nova" routerLink="/publicar">Nova versão</a>
-      }
-    </section>
+    </header>
+    @if (u.bio) {
+      <p class="bio">{{ u.bio }}</p>
     }
+    <dl class="numeros">
+      <div>
+        <dt>seguidores</dt>
+        <dd class="mono">{{ milhares(store.seguidores(u.id)) }}</dd>
+      </div>
+      <div>
+        <dt>{{ versoes().length === 1 ? 'versão' : 'versões' }}</dt>
+        <dd class="mono">{{ versoes().length }}</dd>
+      </div>
+      <div>
+        <dt>respostas úteis</dt>
+        <dd class="mono">{{ store.respostasUteis(u.id) }}</dd>
+      </div>
+    </dl>
+
+    @if (meu()) {
+      @if (store.rascunho(); as r) {
+        <a class="painel linha rasc" routerLink="/publicar"
+          ><span class="cresce"
+            ><b>Rascunho da v{{ r.n }}</b
+            ><br /><span class="mudo pequeno"
+              >guardado {{ ha(r.savedAt) }}, {{ r.items.length }} peças</span
+            ></span
+          ><span class="sa-btn sa-btn--sm">Continuar</span></a
+        >
+      }
+      <nav class="atalhos" aria-label="A tua conta">
+        <a routerLink="/colecoes"><sa-icon name="colecoes" />Coleções</a
+        ><a routerLink="/perguntas"><sa-icon name="comentar" />Perguntas</a
+        ><a routerLink="/definicoes"><sa-icon name="definicoes" />Definições</a>
+        @if (u.role === 'admin') {
+          <a routerLink="/admin"><sa-icon name="escudo" />Administração</a>
+        }
+      </nav>
+    }
+
+    <div class="corpo">
+      <section>
+        <h2 class="t-title-3">O setup</h2>
+        @if (versoes().at(-1); as v) {
+          <sa-setup-card [v]="v" />
+        } @else {
+          <div class="sa-empty">
+            <h3>{{ meu() ? 'Publica o teu setup' : 'Ainda não publicou' }}</h3>
+            <p>
+              {{
+                meu()
+                  ? 'Uma foto e as peças principais chegam para começar.'
+                  : 'Segue para saberes quando publicar.'
+              }}
+            </p>
+            @if (meu()) {
+              <a class="sa-btn sa-btn--primary" routerLink="/publicar">Publicar setup</a>
+            }
+          </div>
+        }
+      </section>
+      @if (versoes().length) {
+        <section>
+          <h2 class="t-title-3">Versões</h2>
+          <ol>
+            @for (v of versoes().slice().reverse(); track v.id) {
+              <li>
+                <a [routerLink]="['/', u.handle, 'v' + v.n]"
+                  ><span class="sa-version" [class.sa-version--new]="$first">v{{ v.n }}</span
+                  ><span class="cresce"
+                    >{{ v.change }}<small class="mudo">{{ mesAno(v.createdAt) }}</small></span
+                  ><span class="mono pequeno">{{ kz(total(v.items)) }}</span></a
+                >
+              </li>
+            }
+          </ol>
+          @if (meu()) {
+            <a class="sa-btn sa-btn--primary nova" routerLink="/publicar">Nova versão</a>
+          }
+        </section>
+      }
+    </div>
   </div>
-</div>
 } @else if (!handle()) {
-<div class="pagina">
-  <sa-precisa-sessao titulo="O teu perfil fica aqui"
-    texto="Entra para publicares o teu setup e acompanhares quem segues." />
-</div>
+  <div class="pagina">
+    <sa-precisa-sessao
+      titulo="O teu perfil fica aqui"
+      texto="Entra para publicares o teu setup e acompanhares quem segues."
+    />
+  </div>
 } @else {
-<sa-nao-encontrado titulo="Este perfil não existe" texto="Confirma o nome de utilizador." />
+  <sa-nao-encontrado titulo="Este perfil não existe" texto="Confirma o nome de utilizador." />
 }

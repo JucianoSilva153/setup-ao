@@ -21,6 +21,12 @@ header {
   gap: var(--space-8);
 }
 
+/* No HTML o <dt> vem primeiro (leitores de ecrã); à vista, o número fica por cima. */
+.numeros > div {
+  display: flex;
+  flex-direction: column-reverse;
+}
+
 .numeros dd {
   font-size: 18px;
   font-weight: 500;

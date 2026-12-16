@@ -1,5 +1,12 @@
 import { Component, afterNextRender, computed, inject, signal } from '@angular/core';
-import { ActivatedRoute, NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import {
+  ActivatedRoute,
+  NavigationEnd,
+  Router,
+  RouterLink,
+  RouterLinkActive,
+  RouterOutlet,
+} from '@angular/router';
 import { filter } from 'rxjs';
 import { Store } from './core/store';
 import { Ui } from './core/ui';
@@ -23,6 +30,8 @@ export class App {
   protected readonly barra = signal<'normal' | 'nenhuma' | 'foco'>('normal');
   protected readonly semRede = signal(false);
   protected readonly q = signal('');
+  /** O feed tem o seu próprio menu no desktop. */
+  protected readonly naInicio = signal(true);
   protected readonly meuSetup = computed(() => {
     const me = this.store.me();
     return me && this.store.atual(me.id);
@@ -38,6 +47,7 @@ export class App {
       }
       this.barra.set(barra ?? 'normal');
       this.q.set(r.queryParamMap.get('q') ?? '');
+      this.naInicio.set(this.router.url.split(/[?#]/)[0] === '/');
     });
     // Os dados guardados entram depois da hidratação, para o HTML do servidor bater certo.
     afterNextRender(() => {
@@ -62,6 +72,9 @@ export class App {
 
   protected pesquisar(e: Event): void {
     e.preventDefault();
-    this.router.navigate(['/'], { queryParams: { q: this.q().trim() || null }, queryParamsHandling: 'merge' });
+    this.router.navigate(['/'], {
+      queryParams: { q: this.q().trim() || null },
+      queryParamsHandling: 'merge',
+    });
   }
 }

@@ -131,7 +131,7 @@
   padding-bottom: 0;
 }
 
-.sa-answer>.mudo {
+.sa-answer > .mudo {
   padding-bottom: var(--space-3);
 }
 

@@ -1,8 +1,17 @@
 import { Injectable, signal } from '@angular/core';
 import { AlvoDenuncia } from './models';
 
-export interface Toast { texto: string; acao?: string; executar?: () => void; }
-export interface AlvoDenunciaUi { target: AlvoDenuncia; targetId: string; label: string; link: string; }
+export interface Toast {
+  texto: string;
+  acao?: string;
+  executar?: () => void;
+}
+export interface AlvoDenunciaUi {
+  target: AlvoDenuncia;
+  targetId: string;
+  label: string;
+  link: string;
+}
 
 /** Estado global da interface: avisos e folhas que podem abrir em qualquer tela. */
 @Injectable({ providedIn: 'root' })
@@ -28,7 +37,8 @@ export class Ui {
       await navigator.clipboard.writeText(url);
       this.toast('Endereço copiado');
     } catch (e) {
-      if ((e as Error).name !== 'AbortError') this.toast(`Não deu para copiar. O endereço é ${url}`);
+      if ((e as Error).name !== 'AbortError')
+        this.toast(`Não deu para copiar. O endereço é ${url}`);
     }
   }
 }

@@ -7,6 +7,7 @@ import { Ui } from '../../core/ui';
 import { PrecisaSessao } from '../../shared/precisa-sessao';
 import { Sheet } from '../../shared/ui-parts';
 import { Tema, ThemeService } from '../../theme';
+import { MODO_DEMO } from '../../core/demo';
 
 @Component({
   selector: 'sa-definicoes',
@@ -19,6 +20,7 @@ export class Definicoes {
   private readonly ui = inject(Ui);
   private readonly tema = inject(ThemeService);
   private readonly router = inject(Router);
+  protected readonly demo = MODO_DEMO;
   protected readonly temas: { nome: string; v: Tema | null }[] = [
     { nome: 'Igual ao sistema', v: null },
     { nome: 'Claro', v: 'light' },
@@ -27,7 +29,7 @@ export class Definicoes {
   protected readonly prefs = [
     { k: 'conversa', nome: 'Comentários e respostas' },
     { k: 'reacoes', nome: 'Reações e seguidores' },
-    { k: 'resumo', nome: 'Resumo semanal de quem sigo' },
+    { k: 'resumo', nome: 'Resumo diário das versões novas de quem sigo' },
   ] as const;
   protected readonly contas = [
     { id: 'joao.s', nome: 'João (utilizador)' },

@@ -2,7 +2,8 @@ import { Component, computed, input } from '@angular/core';
 
 /** Ícones de docs/design/icons num só `d` por ícone; os que faltam seguem o desenho da Lucide. */
 const ICONES = {
-  colecoes: 'M5 3h4a2 2 0 012 2v4a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2zM15 3h4a2 2 0 012 2v4a2 2 0 01-2 2h-4a2 2 0 01-2-2V5a2 2 0 012-2zM5 13h4a2 2 0 012 2v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4a2 2 0 012-2zM15 13h4a2 2 0 012 2v4a2 2 0 01-2 2h-4a2 2 0 01-2-2v-4a2 2 0 012-2z',
+  colecoes:
+    'M5 3h4a2 2 0 012 2v4a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2zM15 3h4a2 2 0 012 2v4a2 2 0 01-2 2h-4a2 2 0 01-2-2V5a2 2 0 012-2zM5 13h4a2 2 0 012 2v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4a2 2 0 012-2zM15 13h4a2 2 0 012 2v4a2 2 0 01-2 2h-4a2 2 0 01-2-2v-4a2 2 0 012-2z',
   comentar: 'M21 12a8 8 0 01-12 7l-5 1 1-4a8 8 0 1116-4z',
   energia: 'M13 2L4 14h7l-1 8 9-12h-7z',
   expandir: 'M6 9l6 6 6-6',
@@ -38,18 +39,37 @@ const ICONES = {
   definicoes: 'M4 6h10M18 6h2M4 12h4M12 12h8M4 18h10M18 18h2M14 4v4M8 10v4M14 16v4',
   info: 'M3 12a9 9 0 1018 0 9 9 0 10-18 0M12 11v5M12 8h.01',
   repetir: 'M20 12a8 8 0 11-2.5-5.8L20 8M20 3v5h-5',
-  semRede: 'M2 2l20 20M8.5 16.4a5 5 0 017 0M5 12.9a10 10 0 015-2.7M19 12.9a10 10 0 00-3-2.1M2 8.8a15 15 0 014.2-2.6M22 8.8A15 15 0 0011 5M12 20h.01',
+  semRede:
+    'M2 2l20 20M8.5 16.4a5 5 0 017 0M5 12.9a10 10 0 015-2.7M19 12.9a10 10 0 00-3-2.1M2 8.8a15 15 0 014.2-2.6M22 8.8A15 15 0 0011 5M12 20h.01',
 } as const;
 export type NomeIcone = keyof typeof ICONES;
 
 @Component({
   selector: 'sa-icon',
-  template: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-    stroke-linejoin="round" aria-hidden="true" [style.width.px]="size()" [style.height.px]="size()"><path [attr.d]="d()" /></svg>`,
-  styles: `:host { display: inline-flex; flex: none; }`,
+  template: `<svg
+    viewBox="0 0 24 24"
+    [attr.fill]="preenchido() ? 'currentColor' : 'none'"
+    stroke="currentColor"
+    stroke-width="2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+    [style.width.px]="size()"
+    [style.height.px]="size()"
+  >
+    <path [attr.d]="d()" />
+  </svg>`,
+  styles: `
+    :host {
+      display: inline-flex;
+      flex: none;
+    }
+  `,
 })
 export class Icon {
   readonly name = input.required<NomeIcone>();
   readonly size = input(18);
+  /** Ícone cheio, para estados ligados (gosto dado, guardado). */
+  readonly preenchido = input(false);
   protected readonly d = computed(() => ICONES[this.name()]);
 }

@@ -1,61 +1,70 @@
 <div class="pagina">
   <a class="elo volta" routerLink="/colecoes">Todas as coleções</a>
   @if (c(); as c) {
-  <div class="cabeca">
-    <div>
-      <h1 class="titulo">{{ c.name }}</h1>
-      <p class="mudo">
-        {{ plural(versoes().length, 'setup', 'setups') }}, cada um na versão que guardaste
-      </p>
-    </div>
-    <div class="linha">
-      <button type="button" class="sa-btn" (click)="nome.set(c.name); modo.set('nome')">
-        <sa-icon name="editar" [size]="16" />Mudar nome
-      </button>
-      <button type="button" class="sa-icon-btn" aria-label="Apagar coleção" (click)="modo.set('apagar')">
-        <sa-icon name="apagar" />
-      </button>
-    </div>
-  </div>
-  <div class="grelha">
-    @for (v of versoes(); track v.id) {
-    <div>
-      <sa-setup-card [v]="v" /><button type="button" class="elo tirar" (click)="store.alternarNaColecao(c.id, v.id)">
-        Tirar da coleção
-      </button>
-    </div>
-    } @empty {
-    <div class="sa-empty largo">
-      <h3>Esta coleção está vazia</h3>
-      <p>Guarda um setup e escolhe esta coleção.</p>
-      <a class="sa-btn" routerLink="/">Ver setups</a>
-    </div>
-    }
-  </div>
-  @if (modo() === 'nome') {
-  <sa-sheet titulo="Mudar nome" (fechou)="modo.set(null)">
-    <form class="pilha" (ngSubmit)="renomear()">
+    <div class="cabeca">
       <div>
-        <label class="rotulo" for="rn">Nome</label><input id="rn" name="nome" class="campo" maxlength="60"
-          [(ngModel)]="nome" />
+        <h1 class="t-title-1">{{ c.name }}</h1>
+        <p class="mudo">
+          {{ plural(versoes().length, 'setup', 'setups') }}, cada um na versão que guardaste
+        </p>
       </div>
-      <button class="sa-btn sa-btn--primary" [disabled]="!nome().trim()">Guardar nome</button>
-    </form>
-  </sa-sheet>
-  }
-  @if (modo() === 'apagar') {
-  <sa-sheet titulo="Apagar coleção" (fechou)="modo.set(null)">
-    <p>«{{ c.name }}» desaparece. Os setups continuam nos teus guardados.</p>
-    <button type="button" class="sa-btn sa-btn--danger" (click)="apagar()">
-      Apagar coleção
-    </button>
-  </sa-sheet>
-  }
+      <div class="linha">
+        <button type="button" class="sa-btn" (click)="nome.set(c.name); modo.set('nome')">
+          <sa-icon name="editar" [size]="16" />Mudar nome
+        </button>
+        <button
+          type="button"
+          class="sa-icon-btn"
+          aria-label="Apagar coleção"
+          (click)="modo.set('apagar')"
+        >
+          <sa-icon name="apagar" />
+        </button>
+      </div>
+    </div>
+    <div class="grelha">
+      @for (v of versoes(); track v.id) {
+        <div>
+          <sa-setup-card [v]="v" /><button
+            type="button"
+            class="elo tirar"
+            (click)="store.alternarNaColecao(c.id, v.id)"
+          >
+            Tirar da coleção
+          </button>
+        </div>
+      } @empty {
+        <div class="sa-empty largo">
+          <h3>Esta coleção está vazia</h3>
+          <p>Guarda um setup e escolhe esta coleção.</p>
+          <a class="sa-btn" routerLink="/">Ver setups</a>
+        </div>
+      }
+    </div>
+    @if (modo() === 'nome') {
+      <sa-sheet titulo="Mudar nome" (fechou)="modo.set(null)">
+        <form class="pilha" (ngSubmit)="renomear()">
+          <div>
+            <label class="sa-field__label" for="rn">Nome</label
+            ><input id="rn" name="nome" class="campo" maxlength="60" [(ngModel)]="nome" />
+          </div>
+          <button class="sa-btn sa-btn--primary" [disabled]="!nome().trim()">Guardar nome</button>
+        </form>
+      </sa-sheet>
+    }
+    @if (modo() === 'apagar') {
+      <sa-sheet titulo="Apagar coleção" (fechou)="modo.set(null)">
+        <p>«{{ c.name }}» desaparece. Os setups continuam nos teus guardados.</p>
+        <button type="button" class="sa-btn sa-btn--danger" (click)="apagar()">
+          Apagar coleção
+        </button>
+      </sa-sheet>
+    }
   } @else {
-  <div class="sa-empty">
-    <h1 class="subtitulo">Esta coleção não existe</h1>
-    <p>Pode ter sido apagada, ou é de outra conta.</p>
-    <a class="sa-btn" routerLink="/colecoes">Ver coleções</a>
-  </div>
+    <div class="sa-empty">
+      <h1 class="t-title-3">Esta coleção não existe</h1>
+      <p>Pode ter sido apagada, ou é de outra conta.</p>
+      <a class="sa-btn" routerLink="/colecoes">Ver coleções</a>
+    </div>
   }
 </div>

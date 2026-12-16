@@ -1,22 +1,122 @@
-.topo { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-4); background: var(--bg); border-bottom: 1px solid var(--line-soft); }
-.topo b { display: block; font: 600 15px/20px var(--font-sans); }
-.guardado { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.passos { display: grid; grid-template-columns: repeat(4, 1fr); max-width: var(--size-content); margin: 0 auto; padding: 0 var(--space-4); }
-.passos a { min-height: 48px; display: flex; align-items: center; justify-content: center; gap: var(--space-1-5); border-bottom: 2px solid var(--line); color: var(--ink-muted); font: 600 13px/18px var(--font-sans); }
-.passos a .mono { font-size: 11px; font-weight: 400; }
-.passos a.ativo { color: var(--ink); border-color: var(--ink); }
-.envio { display: flex; align-items: center; gap: var(--space-2); max-width: calc(var(--size-content) - 2 * var(--space-4)); margin: var(--space-3) var(--space-4) 0; padding: var(--space-2) var(--space-3); border-radius: var(--radius-md); background: var(--surface-chip); font-size: 12px; line-height: 16px; }
-.corpo { max-width: var(--size-content); margin: 0 auto; padding: var(--space-5) var(--space-4) 112px; }
-aside li { display: flex; gap: var(--space-2); padding: var(--space-2) 0; border-bottom: 1px solid var(--line-soft); font-size: 13px; line-height: 18px; }
-aside li .mono { font-size: 12px; white-space: nowrap; }
-.saiu { color: var(--ink-muted); }
-.soma { padding-top: var(--space-3); font-weight: 600; }
-.direita { text-align: right; margin-top: var(--space-1); }
-.escolha { width: 100%; display: flex; flex-direction: column; gap: var(--space-1); color: inherit; text-align: left; font-size: 14px; line-height: 20px; cursor: pointer; }
-.escolha:hover { border-color: var(--ink); }
+/* Sem encapsulamento (ver publicar.ts): tudo começa por `sa-publicar >` para não vazar. */
+sa-publicar > .topo {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  background: var(--bg);
+  border-bottom: 1px solid var(--line-soft);
+}
+sa-publicar > .topo b {
+  display: block;
+  font: 600 15px/20px var(--font-sans);
+}
+sa-publicar > .topo .guardado {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+sa-publicar > .passos {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  max-width: var(--size-content);
+  margin: 0 auto;
+  padding: 0 var(--space-4);
+}
+sa-publicar > .passos a {
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1-5);
+  border-bottom: 2px solid var(--line);
+  color: var(--ink-muted);
+  font: 600 13px/18px var(--font-sans);
+}
+sa-publicar > .passos a .mono {
+  font-size: 11px;
+  font-weight: 400;
+}
+sa-publicar > .passos a.ativo {
+  color: var(--ink);
+  border-color: var(--ink);
+}
+sa-publicar > .envio {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: calc(var(--size-content) - 2 * var(--space-4));
+  margin: var(--space-3) var(--space-4) 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--surface-chip);
+  font-size: 12px;
+  line-height: 16px;
+}
+sa-publicar > .corpo {
+  max-width: var(--size-content);
+  margin: 0 auto;
+  padding: var(--space-5) var(--space-4) 112px;
+}
+sa-publicar > .corpo > aside li {
+  display: flex;
+  gap: var(--space-2);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--line-soft);
+  font-size: 13px;
+  line-height: 18px;
+}
+sa-publicar > .corpo > aside li .mono {
+  font-size: 12px;
+  white-space: nowrap;
+}
+sa-publicar > .corpo > aside .saiu {
+  color: var(--ink-muted);
+}
+sa-publicar > .corpo > aside .soma {
+  padding-top: var(--space-3);
+  font-weight: 600;
+}
+sa-publicar > .corpo > aside .direita {
+  text-align: right;
+  margin-top: var(--space-1);
+}
+sa-publicar > .pagina .escolha {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  color: inherit;
+  text-align: left;
+  font-size: 14px;
+  line-height: 20px;
+  cursor: pointer;
+}
+sa-publicar > .pagina .escolha:hover {
+  border-color: var(--ink);
+}
 @media (min-width: 900px) {
-  .corpo { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: var(--space-8); align-items: start; padding: var(--space-8) var(--space-6) var(--space-16); }
-  .passos { padding: 0 var(--space-6); }
-  .envio { margin: var(--space-3) auto 0; }
-  aside { position: sticky; top: 80px; max-height: calc(100dvh - 100px); overflow: auto; }
+  sa-publicar > .corpo {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: var(--space-8);
+    align-items: start;
+    padding: var(--space-8) var(--space-6) var(--space-16);
+  }
+  sa-publicar > .passos {
+    padding: 0 var(--space-6);
+  }
+  sa-publicar > .envio {
+    margin: var(--space-3) auto 0;
+  }
+  sa-publicar > .corpo > aside {
+    position: sticky;
+    top: 80px;
+    max-height: calc(100dvh - 100px);
+    overflow: auto;
+  }
 }

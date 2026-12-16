@@ -1,4 +1,4 @@
-li>a {
+li > a {
   display: flex;
   align-items: center;
   gap: var(--space-3);
@@ -8,7 +8,7 @@ li>a {
   line-height: 20px;
 }
 
-li>a:hover {
+li > a:hover {
   background: var(--surface-sunken);
 }
 
