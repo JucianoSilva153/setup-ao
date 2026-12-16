@@ -17,7 +17,7 @@ namespace SetupsAO.Infrastructure.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.11")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "pg_trgm");
@@ -159,14 +159,16 @@ namespace SetupsAO.Infrastructure.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
-                    b.Property<DateTime?>("AcquiredAt")
-                        .HasColumnType("timestamp with time zone");
+                    b.Property<DateOnly?>("AcquiredOn")
+                        .HasColumnType("date");
 
                     b.Property<string>("AcquisitionMethod")
-                        .HasColumnType("text");
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
 
                     b.Property<string>("Condition")
-                        .HasColumnType("text");
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
@@ -174,7 +176,7 @@ namespace SetupsAO.Infrastructure.Migrations
                     b.Property<decimal?>("ExchangeRate")
                         .HasColumnType("numeric");
 
-                    b.Property<decimal?>("ImportCost")
+                    b.Property<decimal>("FreightAoa")
                         .HasColumnType("numeric");
 
                     b.Property<Guid>("ItemId")
@@ -188,10 +190,14 @@ namespace SetupsAO.Infrastructure.Migrations
 
                     b.Property<string>("PriceCurrency")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasMaxLength(3)
+                        .HasColumnType("character varying(3)");
 
                     b.Property<Guid?>("StoreId")
                         .HasColumnType("uuid");
+
+                    b.Property<decimal>("TaxesAoa")
+                        .HasColumnType("numeric");
 
                     b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
@@ -206,6 +212,36 @@ namespace SetupsAO.Infrastructure.Migrations
                     b.ToTable("acquisitions", (string)null);
                 });
 
+            modelBuilder.Entity("SetupsAO.Domain.Catalogo.AdminAuditEntry", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<Guid>("AdminId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AdminId");
+
+                    b.HasIndex("CreatedAt");
+
+                    b.ToTable("admin_audit", (string)null);
+                });
+
             modelBuilder.Entity("SetupsAO.Domain.Catalogo.Brand", b =>
                 {
                     b.Property<Guid>("Id")
@@ -217,12 +253,21 @@ namespace SetupsAO.Infrastructure.Migrations
 
                     b.Property<string>("Name")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)");
+
+                    b.Property<string>("NormalizedName")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)");
 
                     b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("NormalizedName")
+                        .IsUnique();
 
                     b.ToTable("brands", (string)null);
                 });
@@ -242,13 +287,18 @@ namespace SetupsAO.Infrastructure.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<Guid?>("MergedIntoId")
+                        .HasColumnType("uuid");
+
                     b.Property<string>("Name")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
 
                     b.Property<string>("Status")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
 
                     b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
@@ -259,10 +309,14 @@ namespace SetupsAO.Infrastructure.Migrations
 
                     b.HasIndex("CategoryId");
 
+                    b.HasIndex("MergedIntoId");
+
                     b.HasIndex("Name");
 
                     NpgsqlIndexBuilderExtensions.HasMethod(b.HasIndex("Name"), "gin");
                     NpgsqlIndexBuilderExtensions.HasOperators(b.HasIndex("Name"), new[] { "gin_trgm_ops" });
+
+                    b.HasIndex("Status", "CreatedAt");
 
                     b.ToTable("products", (string)null);
                 });
@@ -278,14 +332,76 @@ namespace SetupsAO.Infrastructure.Migrations
 
                     b.Property<string>("Name")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
 
                     b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
 
                     b.HasKey("Id");
 
+                    b.HasIndex("Name")
+                        .IsUnique();
+
                     b.ToTable("product_categories", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000001"),
+                            CreatedAt = new DateTime(2026, 12, 15, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Name = "Computador",
+                            UpdatedAt = new DateTime(2026, 12, 15, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000002"),
+                            CreatedAt = new DateTime(2026, 12, 15, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Name = "Monitor",
+                            UpdatedAt = new DateTime(2026, 12, 15, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000003"),
+                            CreatedAt = new DateTime(2026, 12, 15, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Name = "Periféricos",
+                            UpdatedAt = new DateTime(2026, 12, 15, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000004"),
+                            CreatedAt = new DateTime(2026, 12, 15, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Name = "Mobiliário",
+                            UpdatedAt = new DateTime(2026, 12, 15, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000005"),
+                            CreatedAt = new DateTime(2026, 12, 15, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Name = "Energia",
+                            UpdatedAt = new DateTime(2026, 12, 15, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000006"),
+                            CreatedAt = new DateTime(2026, 12, 15, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Name = "Áudio",
+                            UpdatedAt = new DateTime(2026, 12, 15, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000007"),
+                            CreatedAt = new DateTime(2026, 12, 15, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Name = "Rede",
+                            UpdatedAt = new DateTime(2026, 12, 15, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000008"),
+                            CreatedAt = new DateTime(2026, 12, 15, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Name = "Outro",
+                            UpdatedAt = new DateTime(2026, 12, 15, 0, 0, 0, 0, DateTimeKind.Utc)
+                        });
                 });
 
             modelBuilder.Entity("SetupsAO.Domain.Catalogo.Store", b =>
@@ -299,7 +415,13 @@ namespace SetupsAO.Infrastructure.Migrations
 
                     b.Property<string>("Name")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)");
+
+                    b.Property<string>("NormalizedName")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)");
 
                     b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
@@ -308,6 +430,14 @@ namespace SetupsAO.Infrastructure.Migrations
                         .HasColumnType("boolean");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("Name");
+
+                    NpgsqlIndexBuilderExtensions.HasMethod(b.HasIndex("Name"), "gin");
+                    NpgsqlIndexBuilderExtensions.HasOperators(b.HasIndex("Name"), new[] { "gin_trgm_ops" });
+
+                    b.HasIndex("NormalizedName")
+                        .IsUnique();
 
                     b.ToTable("stores", (string)null);
                 });
@@ -321,6 +451,14 @@ namespace SetupsAO.Infrastructure.Migrations
                     b.Property<int>("AccessFailedCount")
                         .HasColumnType("integer");
 
+                    b.Property<int>("Avatar")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Bio")
+                        .IsRequired()
+                        .HasMaxLength(280)
+                        .HasColumnType("character varying(280)");
+
                     b.Property<string>("ConcurrencyStamp")
                         .IsConcurrencyToken()
                         .HasColumnType("text");
@@ -330,7 +468,8 @@ namespace SetupsAO.Infrastructure.Migrations
 
                     b.Property<string>("DisplayName")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)");
 
                     b.Property<string>("Email")
                         .HasMaxLength(256)
@@ -339,8 +478,27 @@ namespace SetupsAO.Infrastructure.Migrations
                     b.Property<bool>("EmailConfirmed")
                         .HasColumnType("boolean");
 
+                    b.Property<bool>("EmailConversa")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("EmailReacoes")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("EmailResumo")
+                        .HasColumnType("boolean");
+
                     b.Property<string>("ExternalId")
                         .HasColumnType("text");
+
+                    b.Property<string>("Handle")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.Property<string>("Location")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)");
 
                     b.Property<bool>("LockoutEnabled")
                         .HasColumnType("boolean");
@@ -383,6 +541,9 @@ namespace SetupsAO.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("Handle")
+                        .IsUnique();
+
                     b.HasIndex("NormalizedEmail")
                         .HasDatabaseName("EmailIndex");
 
@@ -391,6 +552,59 @@ namespace SetupsAO.Infrastructure.Migrations
                         .HasDatabaseName("UserNameIndex");
 
                     b.ToTable("AspNetUsers", (string)null);
+                });
+
+            modelBuilder.Entity("SetupsAO.Domain.Notificacoes.Notification", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ActorId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("EmailedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Fragment")
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)");
+
+                    b.Property<string>("Link")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<DateTime?>("ReadAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ActorId");
+
+                    b.HasIndex("CreatedAt")
+                        .HasDatabaseName("IX_notifications_por_enviar")
+                        .HasFilter("\"EmailedAt\" IS NULL");
+
+                    b.HasIndex("UserId", "CreatedAt");
+
+                    b.ToTable("notifications", (string)null);
                 });
 
             modelBuilder.Entity("SetupsAO.Domain.Setups.Bookmark", b =>
@@ -410,9 +624,10 @@ namespace SetupsAO.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("SetupVersionId");
+                    b.HasIndex("SetupVersionId", "UserId")
+                        .IsUnique();
 
-                    b.HasIndex("UserId");
+                    b.HasIndex("UserId", "CreatedAt");
 
                     b.ToTable("bookmarks", (string)null);
                 });
@@ -428,7 +643,8 @@ namespace SetupsAO.Infrastructure.Migrations
 
                     b.Property<string>("Name")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)");
 
                     b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
@@ -443,6 +659,24 @@ namespace SetupsAO.Infrastructure.Migrations
                     b.ToTable("collections", (string)null);
                 });
 
+            modelBuilder.Entity("SetupsAO.Domain.Setups.CollectionItem", b =>
+                {
+                    b.Property<Guid>("CollectionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("SetupVersionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("CollectionId", "SetupVersionId");
+
+                    b.HasIndex("SetupVersionId");
+
+                    b.ToTable("collection_setup_versions", (string)null);
+                });
+
             modelBuilder.Entity("SetupsAO.Domain.Setups.Comment", b =>
                 {
                     b.Property<Guid>("Id")
@@ -451,13 +685,20 @@ namespace SetupsAO.Infrastructure.Migrations
 
                     b.Property<string>("Body")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<DateTime?>("DeletedAt")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("HelpfulReplyId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("ItemId")
+                        .HasColumnType("uuid");
 
                     b.Property<Guid?>("ParentCommentId")
                         .HasColumnType("uuid");
@@ -473,13 +714,133 @@ namespace SetupsAO.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("ParentCommentId");
+                    b.HasIndex("CreatedAt")
+                        .HasDatabaseName("IX_comments_perguntas_abertas")
+                        .HasFilter("\"ParentCommentId\" IS NULL AND \"HelpfulReplyId\" IS NULL AND \"DeletedAt\" IS NULL");
 
-                    b.HasIndex("SetupVersionId");
+                    b.HasIndex("HelpfulReplyId");
+
+                    b.HasIndex("ItemId");
+
+                    b.HasIndex("ParentCommentId");
 
                     b.HasIndex("UserId");
 
+                    b.HasIndex("SetupVersionId", "CreatedAt");
+
                     b.ToTable("comments", (string)null);
+                });
+
+            modelBuilder.Entity("SetupsAO.Domain.Setups.CommentFollower", b =>
+                {
+                    b.Property<Guid>("CommentId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("CommentId", "UserId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("comment_followers", (string)null);
+                });
+
+            modelBuilder.Entity("SetupsAO.Domain.Setups.CommentLike", b =>
+                {
+                    b.Property<Guid>("CommentId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("CommentId", "UserId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("comment_likes", (string)null);
+                });
+
+            modelBuilder.Entity("SetupsAO.Domain.Setups.Follow", b =>
+                {
+                    b.Property<Guid>("FollowerId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("FollowedId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("LastSeenAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("FollowerId", "FollowedId");
+
+                    b.HasIndex("FollowedId");
+
+                    b.ToTable("follows", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_follows_not_self", "\"FollowerId\" <> \"FollowedId\"");
+                        });
+                });
+
+            modelBuilder.Entity("SetupsAO.Domain.Setups.Image", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("ConfirmedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("Height")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("ProcessedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long>("SizeBytes")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<string>("StorageKey")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int?>("Width")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("StorageKey")
+                        .IsUnique();
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("Status", "CreatedAt");
+
+                    b.ToTable("images", (string)null);
                 });
 
             modelBuilder.Entity("SetupsAO.Domain.Setups.Item", b =>
@@ -488,11 +849,29 @@ namespace SetupsAO.Infrastructure.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<string>("Category")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("CustomName")
-                        .HasColumnType("text");
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
+
+                    b.Property<Guid?>("PinPhotoId")
+                        .HasColumnType("uuid");
+
+                    b.Property<double?>("PinX")
+                        .HasColumnType("double precision");
+
+                    b.Property<double?>("PinY")
+                        .HasColumnType("double precision");
+
+                    b.Property<int>("Position")
+                        .HasColumnType("integer");
 
                     b.Property<Guid?>("ProductId")
                         .HasColumnType("uuid");
@@ -505,11 +884,40 @@ namespace SetupsAO.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("PinPhotoId");
+
                     b.HasIndex("ProductId");
 
-                    b.HasIndex("SetupVersionId");
+                    b.HasIndex("SetupVersionId", "Position");
 
                     b.ToTable("items", (string)null);
+                });
+
+            modelBuilder.Entity("SetupsAO.Domain.Setups.Photo", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("ImageId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Position")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("SetupVersionId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ImageId");
+
+                    b.HasIndex("SetupVersionId", "Position");
+
+                    b.ToTable("photos", (string)null);
                 });
 
             modelBuilder.Entity("SetupsAO.Domain.Setups.Reaction", b =>
@@ -526,7 +934,8 @@ namespace SetupsAO.Infrastructure.Migrations
 
                     b.Property<string>("Type")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
 
                     b.Property<Guid>("UserId")
                         .HasColumnType("uuid");
@@ -539,6 +948,56 @@ namespace SetupsAO.Infrastructure.Migrations
                         .IsUnique();
 
                     b.ToTable("reactions", (string)null);
+                });
+
+            modelBuilder.Entity("SetupsAO.Domain.Setups.Report", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Details")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)");
+
+                    b.Property<Guid>("ReporterId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("ResolvedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("ResolvedById")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<Guid>("TargetId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("TargetType")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ReporterId");
+
+                    b.HasIndex("Status", "CreatedAt");
+
+                    b.ToTable("reports", (string)null);
                 });
 
             modelBuilder.Entity("SetupsAO.Domain.Setups.Setup", b =>
@@ -576,6 +1035,11 @@ namespace SetupsAO.Infrastructure.Migrations
                     b.Property<string>("Category")
                         .HasColumnType("text");
 
+                    b.Property<string>("Change")
+                        .IsRequired()
+                        .HasMaxLength(140)
+                        .HasColumnType("character varying(140)");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -583,10 +1047,14 @@ namespace SetupsAO.Infrastructure.Migrations
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Description")
-                        .HasColumnType("text");
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)");
 
                     b.Property<string>("Location")
                         .HasColumnType("text");
+
+                    b.Property<int>("Number")
+                        .HasColumnType("integer");
 
                     b.Property<Guid>("SetupId")
                         .HasColumnType("uuid");
@@ -597,7 +1065,8 @@ namespace SetupsAO.Infrastructure.Migrations
 
                     b.Property<string>("Title")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
 
                     b.Property<decimal?>("TotalBudget")
                         .HasColumnType("numeric");
@@ -607,28 +1076,48 @@ namespace SetupsAO.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("SetupId");
-
                     b.HasIndex("Category", "TotalBudget");
 
+                    b.HasIndex("CreatedAt", "Id");
+
                     b.HasIndex("SetupId", "CreatedAt");
+
+                    b.HasIndex("SetupId", "Number")
+                        .IsUnique();
 
                     b.ToTable("setup_versions", (string)null);
                 });
 
-            modelBuilder.Entity("collection_setup_versions", b =>
+            modelBuilder.Entity("SetupsAO.Infrastructure.IdempotencyRecord", b =>
                 {
-                    b.Property<Guid>("CollectionId")
+                    b.Property<Guid>("UserId")
                         .HasColumnType("uuid");
 
-                    b.Property<Guid>("SetupVersionId")
-                        .HasColumnType("uuid");
+                    b.Property<string>("Key")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
 
-                    b.HasKey("CollectionId", "SetupVersionId");
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
 
-                    b.HasIndex("SetupVersionId");
+                    b.Property<string>("Endpoint")
+                        .IsRequired()
+                        .HasColumnType("text");
 
-                    b.ToTable("collection_setup_versions");
+                    b.Property<string>("Location")
+                        .HasColumnType("text");
+
+                    b.Property<string>("ResponseJson")
+                        .HasColumnType("jsonb");
+
+                    b.Property<int>("StatusCode")
+                        .HasColumnType("integer");
+
+                    b.HasKey("UserId", "Key");
+
+                    b.HasIndex("CreatedAt");
+
+                    b.ToTable("idempotency_records", (string)null);
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<System.Guid>", b =>
@@ -695,6 +1184,15 @@ namespace SetupsAO.Infrastructure.Migrations
                         .HasForeignKey("StoreId");
                 });
 
+            modelBuilder.Entity("SetupsAO.Domain.Catalogo.AdminAuditEntry", b =>
+                {
+                    b.HasOne("SetupsAO.Domain.Identidade.User", null)
+                        .WithMany()
+                        .HasForeignKey("AdminId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("SetupsAO.Domain.Catalogo.Product", b =>
                 {
                     b.HasOne("SetupsAO.Domain.Catalogo.Brand", null)
@@ -704,6 +1202,26 @@ namespace SetupsAO.Infrastructure.Migrations
                     b.HasOne("SetupsAO.Domain.Catalogo.ProductCategory", null)
                         .WithMany()
                         .HasForeignKey("CategoryId");
+
+                    b.HasOne("SetupsAO.Domain.Catalogo.Product", null)
+                        .WithMany()
+                        .HasForeignKey("MergedIntoId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("SetupsAO.Domain.Notificacoes.Notification", b =>
+                {
+                    b.HasOne("SetupsAO.Domain.Identidade.User", null)
+                        .WithMany()
+                        .HasForeignKey("ActorId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SetupsAO.Domain.Identidade.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("SetupsAO.Domain.Setups.Bookmark", b =>
@@ -730,8 +1248,33 @@ namespace SetupsAO.Infrastructure.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("SetupsAO.Domain.Setups.CollectionItem", b =>
+                {
+                    b.HasOne("SetupsAO.Domain.Setups.Collection", null)
+                        .WithMany()
+                        .HasForeignKey("CollectionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SetupsAO.Domain.Setups.SetupVersion", null)
+                        .WithMany()
+                        .HasForeignKey("SetupVersionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("SetupsAO.Domain.Setups.Comment", b =>
                 {
+                    b.HasOne("SetupsAO.Domain.Setups.Comment", null)
+                        .WithMany()
+                        .HasForeignKey("HelpfulReplyId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("SetupsAO.Domain.Setups.Item", null)
+                        .WithMany()
+                        .HasForeignKey("ItemId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.HasOne("SetupsAO.Domain.Setups.Comment", null)
                         .WithMany()
                         .HasForeignKey("ParentCommentId")
@@ -750,11 +1293,85 @@ namespace SetupsAO.Infrastructure.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("SetupsAO.Domain.Setups.CommentFollower", b =>
+                {
+                    b.HasOne("SetupsAO.Domain.Setups.Comment", null)
+                        .WithMany()
+                        .HasForeignKey("CommentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SetupsAO.Domain.Identidade.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("SetupsAO.Domain.Setups.CommentLike", b =>
+                {
+                    b.HasOne("SetupsAO.Domain.Setups.Comment", null)
+                        .WithMany()
+                        .HasForeignKey("CommentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SetupsAO.Domain.Identidade.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("SetupsAO.Domain.Setups.Follow", b =>
+                {
+                    b.HasOne("SetupsAO.Domain.Identidade.User", null)
+                        .WithMany()
+                        .HasForeignKey("FollowedId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SetupsAO.Domain.Identidade.User", null)
+                        .WithMany()
+                        .HasForeignKey("FollowerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("SetupsAO.Domain.Setups.Image", b =>
+                {
+                    b.HasOne("SetupsAO.Domain.Identidade.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("SetupsAO.Domain.Setups.Item", b =>
                 {
+                    b.HasOne("SetupsAO.Domain.Setups.Photo", null)
+                        .WithMany()
+                        .HasForeignKey("PinPhotoId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.HasOne("SetupsAO.Domain.Catalogo.Product", null)
                         .WithMany()
                         .HasForeignKey("ProductId");
+
+                    b.HasOne("SetupsAO.Domain.Setups.SetupVersion", null)
+                        .WithMany()
+                        .HasForeignKey("SetupVersionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("SetupsAO.Domain.Setups.Photo", b =>
+                {
+                    b.HasOne("SetupsAO.Domain.Setups.Image", null)
+                        .WithMany()
+                        .HasForeignKey("ImageId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
 
                     b.HasOne("SetupsAO.Domain.Setups.SetupVersion", null)
                         .WithMany()
@@ -778,6 +1395,15 @@ namespace SetupsAO.Infrastructure.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("SetupsAO.Domain.Setups.Report", b =>
+                {
+                    b.HasOne("SetupsAO.Domain.Identidade.User", null)
+                        .WithMany()
+                        .HasForeignKey("ReporterId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("SetupsAO.Domain.Setups.Setup", b =>
                 {
                     b.HasOne("SetupsAO.Domain.Identidade.User", null)
@@ -792,21 +1418,6 @@ namespace SetupsAO.Infrastructure.Migrations
                     b.HasOne("SetupsAO.Domain.Setups.Setup", null)
                         .WithMany()
                         .HasForeignKey("SetupId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-                });
-
-            modelBuilder.Entity("collection_setup_versions", b =>
-                {
-                    b.HasOne("SetupsAO.Domain.Setups.Collection", null)
-                        .WithMany()
-                        .HasForeignKey("CollectionId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("SetupsAO.Domain.Setups.SetupVersion", null)
-                        .WithMany()
-                        .HasForeignKey("SetupVersionId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
