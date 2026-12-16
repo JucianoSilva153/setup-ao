@@ -1,65 +1,96 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { diferencas } from './diff';
-import { lerNumero, total, valorOriginal } from './format';
+import { API_URL, Eu, VersaoApi } from './api';
+import { lerNumero, valorOriginal } from './format';
 import { Store } from './store';
 
-describe('Store (dados mockados)', () => {
+const URL = 'http://api.teste/api/v1';
+const EU: Eu = {
+  id: 'u1', handle: 'joao.s', name: 'João', email: 'joao@exemplo.ao', bio: '', location: 'Luanda',
+  avatar: 0, role: 'utilizador', emailPrefs: { conversa: true, reacoes: true, resumo: true },
+};
+const versao = (o: Partial<VersaoApi> = {}): VersaoApi => ({
+  id: 'v1', setupId: 's1', user: { id: 'u2', handle: 'nelson.dev', name: 'Nelson', avatar: 1 },
+  n: 1, atual: true, title: 'Mesa', change: '', description: '', nicho: 'Trabalho',
+  location: 'Talatona, Luanda', tags: [], createdAt: '2026-12-01T10:00:00Z', total: 0,
+  items: [], photos: [], contagens: { gosto: 3, inspirador: 1, guardados: 0, comentarios: 0 },
+  eu: { gosto: false, inspirador: false, guardado: false },
+  provaSocial: { seguidos: [], outros: [], total: 0 },
+  ...o,
+} as VersaoApi);
+
+/** Deixa as promessas do store avançarem até ao pedido seguinte. */
+const tique = async () => {
+  for (let i = 0; i < 10; i++) await Promise.resolve();
+};
+
+describe('Store (cache sobre a API)', () => {
   let store: Store;
+  let http: HttpTestingController;
+
   beforeEach(() => {
     localStorage.clear();
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: API_URL, useValue: URL },
+      ],
+    });
     store = TestBed.inject(Store);
-    store.entrarComo('joao.s');
+    http = TestBed.inject(HttpTestingController);
   });
 
-  it('o feed mostra só a versão mais recente de cada setup', () => {
-    const donos = store.recentes().map((v) => v.userId);
-    expect(new Set(donos).size).toBe(donos.length);
-    for (const v of store.recentes()) expect(v.id).toBe(store.atual(v.userId)!.id);
+  async function entrar(): Promise<void> {
+    const p = store.carregar();
+    await tique();
+    http.expectOne(`${URL}/auth/me`).flush(EU);
+    await p;
+  }
+  async function feed(itens: VersaoApi[]): Promise<void> {
+    const p = store.carregarFeed({ nicho: 'Trabalho' });
+    await tique();
+    http.match(`${URL}/auth/me`).forEach((r) => r.flush(EU));
+    await tique();
+    const r = http.expectOne((x) => x.url === `${URL}/feed`);
+    expect(r.request.params.get('nicho')).toBe('Trabalho');
+    r.flush({ itens, seguinte: null, porNicho: { Trabalho: itens.length } });
+    await tique();
+    // Pedidos secundários do feed (cidades, novidades, sugestões, perguntas).
+    for (const x of http.match(() => true)) x.flush(x.request.url.endsWith('/perguntas') ? { itens: [], seguinte: null } : []);
+    await p;
+  }
+
+  it('o feed mostra o que a API devolveu, com os filtros no pedido', async () => {
+    await entrar();
+    await feed([versao()]);
+    expect(store.recentes().map((v) => v.id)).toEqual(['v1']);
+    expect(store.porNicho()).toEqual({ Trabalho: 1 });
   });
 
-  it('publicar cria uma versão completa e deixa a anterior igual', () => {
-    const antes = store.atual('joao.s')!;
-    const copia = structuredClone(antes);
-    store.iniciarRascunho(true);
-    store.mudarRascunho({ change: 'Sem candeeiro', items: store.rascunho()!.items.slice(1) });
-    const nova = store.publicar()!;
-    expect(nova.n).toBe(antes.n + 1);
-    expect(store.version(antes.id)).toEqual(copia);
-    expect(nova.items.some((i) => antes.items.some((a) => a.id === i.id))).toBe(false);
-    expect(diferencas(antes, nova).saiu.length).toBe(1);
-    expect(store.rascunho()).toBeUndefined();
+  it('reagir é otimista e volta atrás se a API falhar', async () => {
+    await entrar();
+    await feed([versao()]);
+    const v = store.recentes()[0];
+    expect(store.contagem(v, 'gosto')).toBe(3);
+    store.reagir(v, 'gosto');
+    expect(store.contagem(v, 'gosto')).toBe(4);
+    http.expectOne(`${URL}/versoes/v1/reacoes/gosto`).flush(null, { status: 500, statusText: 'Erro' });
+    await tique();
+    expect(store.contagem(store.recentes()[0], 'gosto')).toBe(3);
   });
 
-  it('fundir produtos nunca altera preços nem aquisições', () => {
-    const aquisicoes = () =>
-      JSON.stringify(store.recentes().map((v) => v.items.map((i) => i.acquisition)));
-    const antes = aquisicoes();
-    const dup = store
-      .products()
-      .find((p) => p.status === 'pendente' && store.itensDoProduto(p.id))!;
-    const destino = store.products().find((p) => p.status === 'confirmado')!;
-    store.fundirProdutos(dup, destino);
-    expect(store.itensDoProduto(dup.id)).toBe(0);
-    expect(aquisicoes()).toBe(antes);
+  it('entrar com dados errados devolve a mensagem para a tela', async () => {
+    const p = store.entrar('joao@exemplo.ao', 'errada1');
+    await tique();
+    http.match(`${URL}/auth/me`).forEach((r) => r.flush(null, { status: 401, statusText: 'x' }));
+    http.expectOne(`${URL}/auth/login`).flush(null, { status: 401, statusText: 'x' });
+    expect(await p).toBe('Email ou palavra-passe incorretos.');
+    expect(store.me()).toBeNull();
   });
 
-  it('só quem perguntou marca a resposta útil', () => {
-    const p = store.perguntas().find((x) => x.comment.id === 'q3')!;
-    store.entrarComo('mira');
-    store.marcarUtil(p.comment, p.respostas[0]);
-    expect(
-      store.perguntas().find((x) => x.comment.id === 'q3')!.comment.helpfulReplyId,
-    ).toBeUndefined();
-    store.entrarComo('joao.s');
-    store.marcarUtil(p.comment, p.respostas[0]);
-    expect(store.perguntas().find((x) => x.comment.id === 'q3')!.comment.helpfulReplyId).toBe(
-      'q3r1',
-    );
-  });
-
-  it('o setup de exemplo soma 842.500 Kz', () => {
-    expect(total(store.atual('nelson.dev')!.items)).toBe(842_500);
-  });
+  afterEach(() => http.verify({ ignoreCancelled: true }));
 });
 
 describe('números', () => {

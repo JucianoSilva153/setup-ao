@@ -3,4 +3,4 @@
  * falso, "Entrar como equipa" e "Repor dados". Pôr a `false` quando a API real entrar, para
  * nada disto chegar a produção.
  */
-export const MODO_DEMO = true;
+export const MODO_DEMO = false;

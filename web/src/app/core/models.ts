@@ -123,6 +123,8 @@ export interface Photo {
   id: string;
   scene?: number;
   src?: string;
+  /** Imagem já enviada para o armazenamento (upload direto). Obrigatória para publicar. */
+  imageId?: string;
 }
 
 export interface SetupVersion {
@@ -138,7 +140,7 @@ export interface SetupVersion {
   createdAt: string;
   items: Item[];
   photos: Photo[];
-  base: { gosto: number; inspirador: number; guardados: number };
+  base: { gosto: number; inspirador: number; guardados: number; comentarios?: number };
 }
 
 export interface Comment {
@@ -180,7 +182,14 @@ export interface Follow {
   lastSeenAt: string;
 }
 
-export type TipoNotificacao = 'comentario' | 'resposta' | 'reacao' | 'versao' | 'util' | 'seguidor';
+export type TipoNotificacao =
+  | 'comentario'
+  | 'resposta'
+  | 'reacao'
+  | 'versao'
+  | 'util'
+  | 'seguidor'
+  | 'pergunta-respondida';
 export interface Notification {
   id: string;
   userId: string;
@@ -237,6 +246,8 @@ export interface PecaEmCurso {
 
 export interface Draft {
   n: number;
+  /** Idempotency-Key da publicação deste rascunho. */
+  chave?: string;
   baseN?: number;
   baseVersionId?: string;
   title: string;
