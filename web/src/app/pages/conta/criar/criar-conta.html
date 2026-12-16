@@ -67,10 +67,15 @@
       />
       <p id="ew" class="erro">{{ erro('pass') }}</p>
       <p class="mudo pequeno">
-        Pelo menos 8 caracteres. Na demonstração não é guardada, por isso usa uma inventada.
+        Pelo menos 8 caracteres, com letras e números.
       </p>
     </div>
-    <button class="sa-btn sa-btn--primary">Criar conta</button>
+    @if (erroGeral()) {
+      <p class="erro" role="alert">{{ erroGeral() }}</p>
+    }
+    <button class="sa-btn sa-btn--primary" [disabled]="aCriar()">
+      {{ aCriar() ? 'A criar…' : 'Criar conta' }}
+    </button>
   </form>
   <p class="pequeno">Já tens conta? <a class="elo" routerLink="/entrar">Entrar</a></p>
 </div>

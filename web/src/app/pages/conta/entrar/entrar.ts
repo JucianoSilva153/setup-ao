@@ -23,19 +23,17 @@ export class Entrar {
   protected readonly erroPass = signal('');
   protected readonly aEntrar = signal(false);
 
-  protected entrar(): void {
+  protected async entrar(): Promise<void> {
     this.erroEmail.set(
       EMAIL.test(this.email().trim()) ? '' : 'Escreve um email completo, como nome@exemplo.ao.',
     );
     this.erroPass.set(this.pass() ? '' : 'Escreve a tua palavra-passe.');
     if (this.erroEmail() || this.erroPass()) return;
     this.aEntrar.set(true);
-    // Simula a espera da rede.
-    setTimeout(() => {
-      this.aEntrar.set(false);
-      if (this.store.entrar(this.email())) this.seguir();
-      else this.erroPass.set('O email ou a palavra-passe não estão certos.');
-    }, 500);
+    const erro = await this.store.entrar(this.email(), this.pass());
+    this.aEntrar.set(false);
+    if (erro) this.erroPass.set(erro);
+    else this.seguir();
   }
   protected como(id: string): void {
     this.store.entrarComo(id);

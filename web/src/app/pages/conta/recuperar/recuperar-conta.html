@@ -1,29 +1,54 @@
 <div class="folha">
   <sa-logo />
-  <h1 class="t-title-1">Recuperar palavra-passe</h1>
-  @if (enviado()) {
-    <div class="sa-alert sa-alert--success" role="status">
-      Se houver conta com {{ email() }}, enviámos um link que vale 1 hora. (Simulado: nenhum email
-      foi enviado.)
-    </div>
-  } @else {
-    <form class="pilha" (ngSubmit)="enviar()" novalidate>
+  @if (token()) {
+    <h1 class="t-title-1">Palavra-passe nova</h1>
+    <form class="pilha" (ngSubmit)="redefinir()" novalidate>
       <div>
-        <label class="sa-field__label" for="r">Email da conta</label
+        <label class="sa-field__label" for="p">Palavra-passe nova</label
         ><input
-          id="r"
-          name="email"
-          type="email"
+          id="p"
+          name="pass"
+          type="password"
           class="campo"
-          autocomplete="email"
-          [(ngModel)]="email"
+          autocomplete="new-password"
+          [(ngModel)]="pass"
           [attr.aria-invalid]="!!erro() || null"
           aria-describedby="er"
         />
         <p id="er" class="erro">{{ erro() }}</p>
+        <p class="mudo pequeno">Pelo menos 8 caracteres, com letras e números.</p>
       </div>
-      <button class="sa-btn sa-btn--primary">Enviar link</button>
+      <button class="sa-btn sa-btn--primary" [disabled]="aEnviar()">
+        {{ aEnviar() ? 'A guardar…' : 'Guardar e entrar' }}
+      </button>
     </form>
+  } @else {
+    <h1 class="t-title-1">Recuperar palavra-passe</h1>
+    @if (enviado()) {
+      <div class="sa-alert sa-alert--success" role="status">
+        Se houver conta com {{ email() }}, enviámos um link que vale 1 hora. Vê também o spam.
+      </div>
+    } @else {
+      <form class="pilha" (ngSubmit)="enviar()" novalidate>
+        <div>
+          <label class="sa-field__label" for="r">Email da conta</label
+          ><input
+            id="r"
+            name="email"
+            type="email"
+            class="campo"
+            autocomplete="email"
+            [(ngModel)]="email"
+            [attr.aria-invalid]="!!erro() || null"
+            aria-describedby="er"
+          />
+          <p id="er" class="erro">{{ erro() }}</p>
+        </div>
+        <button class="sa-btn sa-btn--primary" [disabled]="aEnviar()">
+          {{ aEnviar() ? 'A enviar…' : 'Enviar link' }}
+        </button>
+      </form>
+    }
   }
   <p><a class="elo" routerLink="/entrar">Voltar a entrar</a></p>
 </div>

@@ -48,21 +48,26 @@ export class Definicoes {
       this.escolhido.set((document.documentElement.dataset['theme'] as Tema | undefined) ?? null),
     );
   }
-  protected guardar(): void {
+  protected async guardar(): Promise<void> {
     if (!this.nome().trim()) return;
-    this.store.atualizarPerfil({
+    const erros = await this.store.atualizarPerfil({
       name: this.nome().trim(),
       bio: this.bio().trim(),
       location: this.location().trim(),
     });
-    this.ui.toast('Perfil guardado');
+    const primeiro = Object.values(erros)[0];
+    this.ui.toast(primeiro ?? 'Perfil guardado');
   }
   protected mudarTema(t: Tema | null): void {
     this.tema.definir(t);
     this.escolhido.set(t);
   }
-  protected pref(me: User, k: keyof User['emailPrefs']): void {
-    this.store.atualizarPerfil({ emailPrefs: { ...me.emailPrefs, [k]: !me.emailPrefs[k] } });
+  protected async pref(me: User, k: keyof User['emailPrefs']): Promise<void> {
+    const erros = await this.store.atualizarPerfil({
+      emailPrefs: { ...me.emailPrefs, [k]: !me.emailPrefs[k] },
+    });
+    const primeiro = Object.values(erros)[0];
+    if (primeiro) this.ui.toast(primeiro);
   }
   protected sair(): void {
     this.store.sair();
