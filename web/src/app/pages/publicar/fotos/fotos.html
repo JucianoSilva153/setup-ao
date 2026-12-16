@@ -13,6 +13,10 @@
       }
       @if (envios.envio(f.id); as e) {
         <span class="barrinha" aria-hidden="true"><span [style.width.%]="e.pct"></span></span>
+      } @else if (!f.imageId) {
+        <button type="button" class="sa-btn sa-btn--sm reenviar" (click)="envios.reenviar(f.id)">
+          <sa-icon name="repetir" [size]="16" />Enviar de novo
+        </button>
       }
       <div class="linha">
         @if (i > 0) {

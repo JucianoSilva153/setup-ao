@@ -31,6 +31,11 @@ export class Rever {
     const d = this.d();
     return [
       { ok: d.photos.length, texto: 'Junta pelo menos uma foto', rota: 'fotos' },
+      {
+        ok: this.envios.aEnviar().length || d.photos.every((f) => f.imageId),
+        texto: 'Há fotos por enviar: toca em «Enviar de novo»',
+        rota: 'fotos',
+      },
       { ok: d.items.length, texto: 'Junta pelo menos uma peça', rota: 'pecas' },
       { ok: d.title.trim(), texto: 'Escreve o título', rota: 'detalhes' },
       { ok: d.n === 1 || d.change.trim(), texto: 'Diz o que mudou nesta versão', rota: 'detalhes' },
@@ -43,7 +48,7 @@ export class Rever {
     // Publicar apaga o rascunho; com `aPublicar` ligado, estas telas continuam a mostrar o
     // último até a página do setup abrir (que pode demorar a carregar em rede lenta).
     this.ativo.aPublicar.set(true);
-    const v = this.store.publicar();
+    const v = await this.store.publicar();
     if (!v) {
       this.ativo.aPublicar.set(false);
       return;

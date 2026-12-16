@@ -4,6 +4,7 @@ import {
   Injector,
   afterNextRender,
   computed,
+  effect,
   inject,
   input,
   linkedSignal,
@@ -25,6 +26,7 @@ import {
   Product,
   grupoOrigem,
 } from '../../../core/models';
+import { Api } from '../../../core/api';
 import { Store } from '../../../core/store';
 import { Ui } from '../../../core/ui';
 import { Icon } from '../../../shared/icon';
@@ -117,7 +119,44 @@ export class Peca {
 
   private timer?: ReturnType<typeof setTimeout>;
 
+  private readonly api = inject(Api);
+
   constructor() {
+    // Sugestões do catálogo e lojas já citadas, pedidas à API com uma pequena espera.
+    effect((limpar) => {
+      const q = this.f().nome.trim();
+      const cat = this.f().categoria;
+      if (q.length < 2 || this.f().produtoId) return;
+      const t = setTimeout(() => {
+        this.api.sugerirProdutos(q, cat).subscribe({
+          next: (l) =>
+            this.store.conhecerProdutos(
+              l.map((x) => ({
+                id: x.id,
+                name: x.name,
+                brand: x.brand ?? '',
+                category: (x.category ?? cat) as Item['category'],
+                status: x.status as 'pendente' | 'confirmado' | 'fundido',
+                mergedInto: x.mergedInto,
+                createdAt: x.createdAt,
+              })),
+            ),
+          error: () => undefined,
+        });
+      }, 300);
+      limpar(() => clearTimeout(t));
+    });
+    effect((limpar) => {
+      const q = this.f().loja.trim();
+      if (q.length < 2) return;
+      const t = setTimeout(() => {
+        this.api.sugerirLojas(q).subscribe({
+          next: (l) => this.store.conhecerLojas(l.map((x) => ({ id: x.id, name: x.name }))),
+          error: () => undefined,
+        });
+      }, 300);
+      limpar(() => clearTimeout(t));
+    });
     // Ao sair da tela antes da espera acabar, grava já o que ficou por gravar.
     inject(DestroyRef).onDestroy(() => {
       if (this.timer) this.gravar();

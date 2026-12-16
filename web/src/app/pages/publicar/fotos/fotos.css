@@ -60,3 +60,9 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+
+.reenviar {
+  position: absolute;
+  inset-inline: var(--sa-space-2, 8px);
+  bottom: 48px;
+}
