@@ -1,13 +1,14 @@
 namespace SetupsAO.Domain.Catalogo;
 
 /// <summary>
-/// Produto do catálogo comunitário (módulo Catálogo).
-/// Lista os estados de vida de um produto (pendente/confirmado).
+/// Estados de vida de um produto. <see cref="Fundido"/> marca um duplicado
+/// que o admin fundiu noutro (não há remoção física — Fase 4, secção 5).
 /// </summary>
 public enum ProductStatus
 {
     Pendente,
-    Confirmado
+    Confirmado,
+    Fundido,
 }
 
 /// <summary>
@@ -26,6 +27,9 @@ public sealed class Product
     public Guid? BrandId { get; set; }
 
     public ProductStatus Status { get; set; } = ProductStatus.Pendente;
+
+    /// <summary>Destino da fusão quando <see cref="Status"/> é Fundido.</summary>
+    public Guid? MergedIntoId { get; set; }
 
     public DateTime CreatedAt { get; set; }
 

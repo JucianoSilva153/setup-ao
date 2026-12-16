@@ -2,9 +2,7 @@ namespace SetupsAO.Domain.Setups;
 
 /// <summary>
 /// Coleção/moodboard de um utilizador (módulo Setups).
-/// Os itens de coleção apontam para a SetupVersion específica; a junção
-/// N:N Collection ↔ SetupVersion é materializada por uma relação N:N
-/// configurada no DbContext.
+/// Os itens de coleção apontam para a SetupVersion específica (<see cref="CollectionItem"/>).
 /// </summary>
 public sealed class Collection
 {
@@ -17,4 +15,14 @@ public sealed class Collection
     public DateTime CreatedAt { get; set; }
 
     public DateTime UpdatedAt { get; set; }
+
+    public const int NameMax = 60;
+}
+
+/// <summary>Versão dentro de uma coleção. PK (CollectionId, SetupVersionId).</summary>
+public sealed class CollectionItem
+{
+    public required Guid CollectionId { get; set; }
+    public required Guid SetupVersionId { get; set; }
+    public DateTime CreatedAt { get; set; }
 }

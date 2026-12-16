@@ -12,14 +12,20 @@ public sealed class SetupVersion
 
     public required Guid SetupId { get; set; }
 
+    /// <summary>Número visível da versão (v1, v2…), único por setup. Só para rotas e leitura humana.</summary>
+    public int Number { get; set; }
+
     public required string Title { get; set; }
+
+    /// <summary>Nota curta do que mudou ("Troquei o monitor").</summary>
+    public string Change { get; set; } = "";
 
     public string? Description { get; set; }
 
     /// <summary>Categoria/nicho (ex.: programação, gaming, design, áudio, estudo).</summary>
     public string? Category { get; set; }
 
-    /// <summary>Orçamento total — usado nos filtros combináveis do feed (índice composto).</summary>
+    /// <summary>Total em AOA das peças (preço convertido + frete + taxas), calculado ao publicar. Usado nos filtros do feed.</summary>
     public decimal? TotalBudget { get; set; }
 
     /// <summary>Localização aproximada (opcional — privacidade do utilizador).</summary>
@@ -33,4 +39,7 @@ public sealed class SetupVersion
     public DateTime CreatedAt { get; set; }
 
     public DateTime UpdatedAt { get; set; }
+
+    public static readonly IReadOnlyList<string> Nichos =
+        ["Programação", "Gaming", "Design", "Estudo", "Áudio e conteúdo"];
 }

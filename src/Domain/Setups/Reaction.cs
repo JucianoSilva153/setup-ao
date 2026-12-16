@@ -3,7 +3,7 @@ namespace SetupsAO.Domain.Setups;
 /// <summary>
 /// Reação a uma versão de setup (módulo Setups).
 /// Aponta para a SetupVersion específica. Tipos fixos por agora
-/// (like / "Inspirador"). Constraint única por setup_version + user + type.
+/// (gosto / "Inspirador"). Constraint única por setup_version + user + type.
 /// </summary>
 public sealed class Reaction
 {
@@ -13,8 +13,13 @@ public sealed class Reaction
 
     public required Guid UserId { get; set; }
 
-    /// <summary>Tipos fixos: "Like" e "Inspirador".</summary>
+    /// <summary>Tipos fixos: <see cref="Gosto"/> e <see cref="Inspirador"/>.</summary>
     public required string Type { get; set; }
 
     public DateTime CreatedAt { get; set; }
+
+    public const string Gosto = "gosto";
+    public const string Inspirador = "inspirador";
+
+    public static bool TipoValido(string tipo) => tipo is Gosto or Inspirador;
 }
