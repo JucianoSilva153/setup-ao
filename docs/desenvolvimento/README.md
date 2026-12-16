@@ -263,3 +263,15 @@ dotnet ef database update --project src/Infrastructure --startup-project src/Api
 - [ ] Os erros foram experimentados: sem sessão, recurso de outra pessoa, dados inválidos.
 - [ ] No frontend: vista a 360 px, em claro e escuro, e com teclado.
 - [ ] Se desviou da arquitetura, a revisão datada está escrita.
+
+---
+
+## Estado — 2026-12-16
+
+O backend das Fases 2 e 3 foi construído com uma API própria, documentada em [api-v1.md](api-v1.md). As rotas estão em português e **não** seguem os nomes destes documentos (`/imagens` em vez de `/uploads`, `/utilizadores` em vez de `/users`, `/setup/versoes` em vez de `/setups/me/versions`). Para o contrato atual, vale o `api-v1.md`.
+
+**Feito:** 2.0, 2.1, 2.2 (sem confirmação de email nem boas-vindas), 2.4 (só S3, sem disco local), 2.5 (sem câmbio), 2.6, 2.8; da Fase 3, conversa com a proposta social (D6), reações, seguir, coleções, notificações por email e administração do catálogo e das denúncias. 16 testes de integração contra PostgreSQL.
+
+**Assumido sem aprovação explícita** (recomendação deste documento): T1, T2 (handle em minúsculas, sem `NormalizedHandle`), T7 (WebP em 480 e 1280 px, sem JPEG de pré-visualização), T8.
+
+**Por fazer:** 2.3 convites (D4), 2.7 completar (D1), T3 preço opcional, T4 `IsBudgetComplete`, T5 tabela de câmbio, T6 armazenamento local, semana e desafios (D2, D3), 2.9 ligar a app (o cliente `web/src/app/core/api.ts` já existe).

@@ -2,7 +2,8 @@
 
 ## Estado atual do repositório
 
-- **Fase de design apenas** — ainda não há código. `src/` está vazio; sem `README` substantivo, sem `*.sln`/`*.csproj`/`package.json`, sem build, testes, lint, CI ou workflow. Não há commits (`main` sem histórico).
+- **Backend** em `src/` (`SetupsAO.slnx`, .NET 10): `Api` (Minimal APIs por módulo em `Api/Modulos/{Identidade,Setups,Catalogo,Notificacoes}`), `Domain/*` (entidades por módulo), `Infrastructure` (`SetupsAoDbContext` + migrações EF), `Tests` (integração contra PostgreSQL real; ligação em `SETUPSAO_TEST_PG`). Contrato da API em `docs/desenvolvimento/api-v1.md`.
+- **Frontend** em `web/` (Angular, SSR). Ainda usa dados de exemplo em `web/src/app/core/store.ts` até ser ligado à API.
 - A fonte de verdade do produto e da arquitetura são os **7 documentos em `docs/arquitecture/`** (`01` visão do produto; `02`–`07` fases 1–6). Todos em português (pt-PT); documentos novos seguem esse idioma.
 - **Atenção ao caminho:** é `docs/arquitecture/` (typo intencional existente — não "architecture"). `docs/design/` tem a identidade visual, o design system e as telas aprovadas — começar por `docs/design/01-identidade-visual-e-design-system.md` antes de qualquer trabalho de frontend.
 

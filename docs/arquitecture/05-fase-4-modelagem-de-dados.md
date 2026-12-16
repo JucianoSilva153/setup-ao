@@ -76,9 +76,9 @@ Fase 4 aprovada, com uma revisão de modelagem feita durante a própria fase (bo
 
 **Impacto:** as relações 1:N que apontavam para `users` (`setups.user_id`, `comments.user_id`, `reactions.user_id`, `bookmarks.user_id`, `collections.user_id`) passam a referenciar `AspNetUsers.id` com `ON DELETE CASCADE` (comportamento padrão do Identity). O índice único `users.email` foi absorvido pelo índice único `AspNetUsers.NormalizedEmail` do Identity. A migração inicial foi regenerada de raiz (a anterior nunca foi aplicada a nenhuma base de dados — estava bloqueada pela indisponibilidade de Docker).
 
-## Revisão — 2026-12-14 (proposta, por aprovar)
+## Revisão — 2026-12-14 (aprovada em 2026-12-15)
 
-**Contexto:** os requisitos sociais acrescentados em `02-fase-1-levantamento-de-requisitos.md` (revisão de 2026-12-14) precisam de modelagem. Esta secção é uma **proposta**: só entra no código depois de aprovada. Mantém-se o princípio de não criar entidades especulativas.
+**Contexto:** os requisitos sociais acrescentados em `02-fase-1-levantamento-de-requisitos.md` (revisão de 2026-12-14) precisam de modelagem. Esta secção foi uma **proposta**; foi aprovada ponto a ponto pelo utilizador em 2026-12-15, sem alterações, e pode entrar no código. Mantém-se o princípio de não criar entidades especulativas.
 
 **Proposta:**
 
@@ -99,3 +99,30 @@ Fase 4 aprovada, com uma revisão de modelagem feita durante a própria fase (bo
 **Soft delete:** se a resposta marcada como útil for apagada (`deleted_at`), `helpful_reply_id` mantém-se e a interface mostra "resposta removida"; o autor da pergunta pode marcar outra.
 
 **Reconsiderar quando:** o "por ver" precisar de ser exato por versão (por exemplo, notificações push), ou o volume de gostos em comentários justificar contadores desnormalizados.
+
+## Revisão — 2026-12-15 (implementação do backend)
+
+**Mudança:** ao construir a API que substitui os dados de exemplo do front-end, o modelo ganhou campos e entidades de apoio que a secção 4 não detalhava. Nenhum muda as invariantes desta fase.
+
+| Onde | O quê | Porquê |
+|---|---|---|
+| `AspNetUsers` | `Handle` (único, minúsculas), `Bio`, `Location`, `Avatar`, preferências de email (`EmailConversa`, `EmailReacoes`, `EmailResumo`). | As rotas do site são `/@handle/v3`; as preferências decidem o que sai por email (Fase 1: notificações só por email). |
+| `setup_versions` | `Number` (único por setup) e `Change` (nota curta do que mudou). `TotalBudget` passa a ser calculado ao publicar (preço AOA + frete + taxas). | `Number` é só para rotas e leitura humana: o histórico continua a reconstruir-se por `created_at`, sem ligação entre versões. |
+| `images` + `photos` | `images` regista cada upload (chave no bucket, estado `Pendente/Confirmada/Pronta/Falhou`, dimensões). `photos` liga uma versão às suas imagens, por ordem. | Fluxo de upload da Fase 5. Uma versão derivada cria linhas novas em `photos` que apontam para as mesmas imagens (imutáveis), sem depender da versão anterior. |
+| `items` | `Position`, `Category` e marcação opcional numa foto (`PinPhotoId`, `PinX`, `PinY`). | "03 UPS", tema das perguntas sobre uma peça e peças marcadas na foto. |
+| `acquisitions` | `AcquiredOn` (mês), `FreightAoa`, `TaxesAoa`; `AcquisitionMethod` guarda a origem ("Importei", "Segunda mão"…). Sai `ImportCost`. | O formulário separa frete e taxas. O valor e a moeda originais continuam separados do valor AOA e do câmbio. |
+| `products` | Estado `Fundido` e `MergedIntoId`. | A fusão (secção 3) não apaga o duplicado; peças novas que o escolham seguem para o destino. |
+| `stores`, `brands` | `NormalizedName` único. | Evita "Loja Kero" e "loja kero" como lojas diferentes. |
+| `product_categories` | As 8 categorias do MVP semeadas com ids fixos. | Lista fechada no front-end. |
+| `collection_setup_versions` | Passa a entidade explícita com `CreatedAt`. | Ordenar a coleção por data em que se guardou. |
+| `notifications` | `Text`, `Link`, `Fragment` fixos no momento do evento e `EmailedAt`. | O email agrupado e o resumo diário marcam o que já trataram. |
+| `reports`, `admin_audit` | Denúncias com estado e quem resolveu; registo das ações de admin. | Secções 4.4 e 5. |
+| `idempotency_records` | Resposta guardada por (`user`, `Idempotency-Key`) durante 24h. | Fase 5, secção 7. |
+
+**Decisões de implementação:**
+- O rascunho de "publicar" continua no browser; a API recebe a versão completa de uma vez. Evita uma tabela de rascunhos e respeita "cada versão é completa".
+- Comentários não têm filtro global de soft delete: um comentário apagado com respostas aparece como "comentário removido".
+- Coleções são privadas no MVP (só a dona as vê).
+- Imagens: só variantes WebP (480 e 1280 px). AVIF fica de fora por agora porque a codificação é lenta para o CPU de um VPS barato; o original (com EXIF) é apagado depois de processado.
+
+**Reconsiderar quando:** houver muitos rascunhos perdidos entre dispositivos (rascunho no servidor), ou o tráfego de imagens justificar AVIF.

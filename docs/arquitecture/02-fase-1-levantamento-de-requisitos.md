@@ -99,4 +99,4 @@ Fase 1 aprovada. Avanço autorizado para a **Fase 2 — Design de Alto Nível**.
 
 **Porquê:** a validação do design mostrou que, sem sinais de comunidade, a plataforma parece um catálogo. Seguir e resposta útil reforçam diretamente a tese do produto (referências locais reais e troca prática de experiências, secção 7 da visão) sem mexer no modelo de setup e versões.
 
-**Impacto:** novas entidades e campos na Fase 4 (proposta na revisão de 2026-12-14 de `05-fase-4-modelagem-de-dados.md`, **por aprovar**). Nenhum impacto na stack (Fase 3) nem na infraestrutura (Fase 6).
+**Impacto:** novas entidades e campos na Fase 4 (proposta na revisão de 2026-12-14 de `05-fase-4-modelagem-de-dados.md`, aprovada em 2026-12-15). Nenhum impacto na stack (Fase 3) nem na infraestrutura (Fase 6).
