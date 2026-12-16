@@ -10,7 +10,8 @@ COPY src/Domain/Catalogo/SetupsAO.Domain.Catalogo.csproj Domain/Catalogo/
 COPY src/Domain/Identidade/SetupsAO.Domain.Identidade.csproj Domain/Identidade/
 COPY src/Domain/Notificacoes/SetupsAO.Domain.Notificacoes.csproj Domain/Notificacoes/
 COPY src/Infrastructure/SetupsAO.Infrastructure.csproj Infrastructure/
-RUN dotnet restore SetupsAO.slnx
+# Restaura só a API (o projeto de testes não entra na imagem).
+RUN dotnet restore Api/SetupsAO.Api.csproj
 
 # Copiar o resto do código e publicar
 COPY src/ ./

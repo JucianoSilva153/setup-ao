@@ -39,6 +39,15 @@ services:
       ASPNETCORE_ENVIRONMENT: Development
       # O host "postgres" é o nome do serviço dentro da rede do compose.
       ConnectionStrings__Default: "Host=postgres;Port=5432;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}"
+      BaseDeDados__MigrarAoArrancar: "true"
+      Armazenamento__ServiceUrl: ${ARMAZENAMENTO_SERVICE_URL:-}
+      Armazenamento__Bucket: ${ARMAZENAMENTO_BUCKET:-setupsao}
+      Armazenamento__AccessKey: ${ARMAZENAMENTO_ACCESS_KEY:-}
+      Armazenamento__SecretKey: ${ARMAZENAMENTO_SECRET_KEY:-}
+      Armazenamento__UrlPublica: ${ARMAZENAMENTO_URL_PUBLICA:-}
+      Email__ResendApiKey: ${RESEND_API_KEY:-}
+      Email__UrlSite: ${URL_SITE:-http://localhost:4200}
+      Cors__Origens__0: ${URL_SITE:-http://localhost:4200}
     ports:
       - "8080:8080"
 
