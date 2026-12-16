@@ -273,7 +273,7 @@
         <p>Tira um filtro ou alarga o orçamento.</p>
         <button type="button" class="sa-btn" (click)="limpar()">Limpar filtros</button>
       </div>
-    } @else if (visiveis().length < resultados().length) {
+    } @else if (haMais()) {
       <button
         type="button"
         class="sa-btn sa-btn--block"

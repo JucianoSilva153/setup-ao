@@ -1,8 +1,8 @@
 import { Component, computed, inject, input, linkedSignal, signal } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { Params, Router, RouterLink } from '@angular/router';
-import { kzCurto, plural, semAcentos, total } from '../../core/format';
-import { CATEGORIAS, GRUPOS_ORIGEM, NICHOS, SetupVersion, grupoOrigem } from '../../core/models';
+import { kzCurto, plural } from '../../core/format';
+import { CATEGORIAS, GRUPOS_ORIGEM, NICHOS } from '../../core/models';
 import { Store } from '../../core/store';
 import { Icon } from '../../shared/icon';
 import { SetupCard } from '../../shared/setup-card';
@@ -10,7 +10,6 @@ import { Avatar, FollowButton, Sheet } from '../../shared/ui-parts';
 
 const MAX = 2_000_000;
 const PASSO = 50_000;
-const PAGINA = 6;
 const ORDENS = {
   recentes: 'Mais recentes',
   reagidos: 'Mais reagidos',
@@ -54,61 +53,21 @@ export class Feed {
   protected readonly ordemAtual = computed<Ordem>(() =>
     this.ordem() && this.ordem()! in ORDENS ? (this.ordem() as Ordem) : 'recentes',
   );
-  protected readonly cidades = computed(() =>
-    [
-      ...new Set(
-        this.store
-          .recentes()
-          .map((v) => cidadeDe(v))
-          .filter(Boolean),
-      ),
-    ].sort(),
-  );
+  protected readonly cidades = this.store.cidadesFeed;
 
-  private readonly semNicho = computed(() => {
-    const termo = semAcentos((this.q() ?? '').trim());
-    const min = Number(this.min()) || 0;
-    const max = Number(this.max()) || Infinity;
-    return this.store.recentes().filter((v) => {
-      const t = total(v.items);
-      if (t < min || t > max) return false;
-      if (this.cidade() && cidadeDe(v) !== this.cidade()) return false;
-      if (
-        this.origens().length &&
-        !v.items.some((i) => this.origens().includes(grupoOrigem(i.acquisition.origin)))
-      )
-        return false;
-      // Combinável: o setup tem de ter todas as categorias pedidas.
-      if (!this.pecas().every((c) => v.items.some((i) => i.category === c))) return false;
-      return !termo || this.texto(v).includes(termo);
-    });
+  // A API filtra, ordena e pagina; aqui só se mostra o que veio.
+  protected readonly resultados = this.store.recentes;
+  protected readonly visiveis = this.store.recentes;
+  protected readonly haMais = computed(() => !!this.store.feedSeguinte());
+  private readonly total = computed(() => {
+    const p = this.store.porNicho();
+    const n = this.nicho();
+    return n ? (p[n] ?? 0) : Object.values(p).reduce((a, b) => a + b, 0);
   });
-  protected readonly resultados = computed(() => {
-    const l = this.semNicho().filter((v) => !this.nicho() || v.nicho === this.nicho());
-    const por = this.ordemAtual();
-    if (por === 'reagidos')
-      return [...l].sort((a, b) => this.store.reacoes(b) - this.store.reacoes(a));
-    if (por === 'guardados')
-      return [...l].sort((a, b) => this.store.guardados(b) - this.store.guardados(a));
-    return l;
-  });
-  protected readonly limite = linkedSignal({
-    source: () =>
-      [
-        this.q(),
-        this.nicho(),
-        this.min(),
-        this.max(),
-        this.origem(),
-        this.peca(),
-        this.cidade(),
-        this.ordem(),
-      ].join('|'),
-    computation: () => PAGINA,
-  });
-  protected readonly visiveis = computed(() => this.resultados().slice(0, this.limite()));
   protected readonly aCarregar = signal(false);
-  protected readonly contagem = computed(() => plural(this.resultados().length, 'setup', 'setups'));
+  protected readonly contagem = computed(() =>
+    plural(Math.max(this.total(), this.resultados().length), 'setup', 'setups'),
+  );
   protected readonly porVer = computed(() => this.store.novidades().filter((n) => n.nova).length);
 
   protected readonly ativos = computed(() => {
@@ -133,29 +92,9 @@ export class Feed {
     return a;
   });
 
-  private texto(v: SetupVersion): string {
-    const u = this.store.user(v.userId);
-    return semAcentos(
-      [
-        v.title,
-        v.description,
-        v.nicho,
-        v.location,
-        ...v.tags,
-        `@${u.handle}`,
-        u.name,
-        ...v.items.flatMap((i) => [
-          this.store.nome(i),
-          i.short,
-          i.category,
-          this.store.produto(i)?.brand ?? '',
-          this.store.loja(i),
-        ]),
-      ].join(' '),
-    );
-  }
   protected contaNicho(n: string | null): number {
-    return n ? this.semNicho().filter((v) => v.nicho === n).length : this.semNicho().length;
+    const p = this.store.porNicho();
+    return n ? (p[n] ?? 0) : Object.values(p).reduce((a, b) => a + b, 0);
   }
 
   protected filtrar(queryParams: Params): void {
@@ -182,15 +121,12 @@ export class Feed {
     e.preventDefault();
     this.filtrar({ q: this.termo().trim() || null });
   }
-  protected carregarMais(): void {
+  protected async carregarMais(): Promise<void> {
+    if (this.aCarregar()) return;
     this.aCarregar.set(true);
-    setTimeout(() => {
-      this.limite.update((n) => n + PAGINA);
-      this.aCarregar.set(false);
-    }, 600);
+    await this.store.maisFeed();
+    this.aCarregar.set(false);
   }
 }
 
 const lista = (l: string[]) => l.join(',') || null;
-/** "Talatona, Luanda" → "Luanda". */
-const cidadeDe = (v: SetupVersion) => v.location.split(',').at(-1)!.trim();
